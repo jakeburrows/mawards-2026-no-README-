@@ -1,8 +1,8 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// Netlify Functions are configured via netlify.toml.
-// Use `npx netlify dev` for local functions + Blobs.
+// Project Pages URL: https://jakeburrows.github.io/mawards-2026-no-README-/
 export default defineConfig({
   plugins: [react()],
+  base: "/mawards-2026-no-README-/",
 });

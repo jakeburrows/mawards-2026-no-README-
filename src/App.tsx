@@ -3,6 +3,7 @@ import { CATEGORIES, SHOUTOUT_CHIPS_EN, SHOUTOUT_CHIPS_JP } from "./data/categor
 import { DEFAULT_VOTE_PASSWORD, isVotingOpen, VOTING_CLOSES_AT } from "./data/config";
 import { PEOPLE, peopleForCategory } from "./data/people";
 import { PersonSelect } from "./components/PersonSelect";
+import { submitBallot } from "./lib/submitBallot";
 import { t, type Lang } from "./i18n";
 import "./App.css";
 
@@ -78,33 +79,18 @@ export default function App() {
     setSubmitting(true);
     setSubmitError("");
     try {
-      const res = await fetch("/api/submit-vote", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          password,
-          voterId,
-          votes,
-          shoutouts: shoutouts.filter((s) => s.personId),
-          lang,
-        }),
+      await submitBallot({
+        voterId,
+        votes,
+        shoutouts: shoutouts.filter((s) => s.personId),
+        lang,
       });
-      if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as {
-          error?: string;
-        } | null;
-        if (data?.error?.includes("Self-vote")) {
-          setSubmitError(t("selfVote", lang));
-        } else if (res.status === 403) {
-          setOpen(false);
-        } else {
-          setSubmitError(t("errorGeneric", lang));
-        }
-        return;
-      }
       setPhase("done");
-    } catch {
-      setSubmitError(t("errorGeneric", lang));
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "";
+      if (msg.includes("Self-vote")) setSubmitError(t("selfVote", lang));
+      else if (msg.includes("closed")) setOpen(false);
+      else setSubmitError(t("errorGeneric", lang));
     } finally {
       setSubmitting(false);
     }

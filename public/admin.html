@@ -11,14 +11,14 @@
         background: #081510;
       }
       body {
-        max-width: 720px;
+        max-width: 760px;
         margin: 2rem auto;
         padding: 0 1rem;
       }
       h1 {
         font-family: Syne, sans-serif;
       }
-      input,
+      textarea,
       button {
         font: inherit;
         padding: 0.65rem 0.85rem;
@@ -27,18 +27,26 @@
         background: #10241c;
         color: inherit;
       }
+      textarea {
+        width: 100%;
+        min-height: 180px;
+        box-sizing: border-box;
+      }
       button {
         background: #e2c15a;
         color: #1a1408;
         border: 0;
         font-weight: 700;
         cursor: pointer;
+        margin-top: 0.6rem;
       }
-      .row {
-        display: flex;
-        gap: 0.5rem;
-        flex-wrap: wrap;
-        margin: 1rem 0;
+      .muted {
+        color: #c9c0ae;
+      }
+      code {
+        background: #10241c;
+        padding: 0.1rem 0.35rem;
+        border-radius: 6px;
       }
       pre {
         white-space: pre-wrap;
@@ -47,57 +55,42 @@
         border-radius: 12px;
         overflow: auto;
       }
-      .muted {
-        color: #c9c0ae;
-      }
     </style>
   </head>
   <body>
     <h1>M|AWARDS 2026 Admin</h1>
     <p class="muted">
-      Paste the <code>ADMIN_TOKEN</code> env value to download CSV or view tallies.
-      Ties keep all co-leaders.
+      Ballots are emailed to <code>jake.burrows@meltwater.com</code> via FormSubmit.
+      Each mail includes a <code>csv_row</code> field — paste those rows below to build a CSV.
     </p>
-    <div class="row">
-      <input id="token" type="password" placeholder="ADMIN_TOKEN" style="flex: 1" />
-      <button id="csv" type="button">Download CSV</button>
-      <button id="json" type="button">Show tallies</button>
-    </div>
+    <p class="muted">
+      First-time setup: open the FormSubmit confirmation email once and click Activate.
+    </p>
+    <label class="muted" for="rows">Paste csv_row lines (one per ballot)</label>
+    <textarea id="rows" placeholder="2026-12-02T...,jake-burrows,en,..."></textarea>
+    <button id="build" type="button">Download CSV</button>
     <pre id="out">Waiting…</pre>
     <script>
-      const tokenEl = document.getElementById("token");
-      const out = document.getElementById("out");
-
-      document.getElementById("csv").onclick = () => {
-        const token = tokenEl.value.trim();
-        if (!token) {
-          out.textContent = "Token required";
+      const header =
+        "submittedAt,voterId,lang,rookie,most-improved,client-excellence,emerging-leader,sidekick,culture-captain,ping-pong,whph,clutch,emoji,calendar-ghost,shoutouts";
+      document.getElementById("build").onclick = () => {
+        const lines = document
+          .getElementById("rows")
+          .value.split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+        if (!lines.length) {
+          document.getElementById("out").textContent = "Paste at least one csv_row";
           return;
         }
-        window.location.href =
-          "/api/admin-results?format=csv&token=" + encodeURIComponent(token);
-      };
-
-      document.getElementById("json").onclick = async () => {
-        const token = tokenEl.value.trim();
-        if (!token) {
-          out.textContent = "Token required";
-          return;
-        }
-        out.textContent = "Loading…";
-        try {
-          const res = await fetch(
-            "/api/admin-results?format=json&token=" + encodeURIComponent(token),
-          );
-          if (!res.ok) {
-            out.textContent = "Error " + res.status;
-            return;
-          }
-          const data = await res.json();
-          out.textContent = JSON.stringify(data.summary, null, 2);
-        } catch (e) {
-          out.textContent = String(e);
-        }
+        const csv = [header, ...lines].join("\n");
+        document.getElementById("out").textContent =
+          lines.length + " ballot(s) ready";
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "mawards-2026-votes.csv";
+        a.click();
       };
     </script>
   </body>

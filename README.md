@@ -1,13 +1,21 @@
 # M|AWARDS 2026
 
-Bilingual (EN/JP) peer-voting app for Meltwater Tokyo office awards.
+Bilingual (EN/JP) peer-voting app for Meltwater Tokyo — hosted on **GitHub Pages**.
 
-## Stack
+## Live site
 
-- Vite + React + TypeScript
-- Netlify Functions + Blobs (ballot storage)
-- Shared office password (honor system)
-- Admin CSV / tally endpoint
+After Pages is enabled (Settings → Pages → Source: **GitHub Actions**):
+
+https://jakeburrows.github.io/mawards-2026-no-README-/
+
+Admin helper: `/admin.html`
+
+## Voting
+
+- Shared password (honor system): `MoroEnereResp`
+- Closes: **2026-12-11 23:59 JST**
+- Ballots email to `jake.burrows@meltwater.com` (FormSubmit)
+- Confirm the FormSubmit activation email once before publish day
 
 ## Local
 
@@ -16,19 +24,6 @@ npm install
 npm run dev
 ```
 
-Set optional env in Netlify (or `.env` for local via Netlify plugin):
-
-- `VOTE_PASSWORD` — defaults to `MoroEnereResp` if unset
-- `ADMIN_TOKEN` — required for `/admin` CSV export
-
 ## Deploy
 
-```bash
-npx netlify deploy --prod
-```
-
-Voting closes **2026-12-11 23:59 JST**.
-
-## Admin
-
-Open `/admin`, paste `ADMIN_TOKEN`, download CSV or view category tallies (co-winners on ties).
+Push to `main` (or run the **Deploy GitHub Pages** workflow).
