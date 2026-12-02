@@ -27,6 +27,7 @@ const copy = {
     en: "Used only to block self-votes. Answers stay anonymous.",
     jp: "自分への投票を防ぐためだけに使います。回答は匿名です。",
   },
+  yourName: { en: "Your name", jp: "あなたの名前" },
   selectPerson: { en: "Select your name…", jp: "自分の名前を選択…" },
   voteFor: { en: "Vote for…", jp: "投票する人…" },
   selectNominee: { en: "Select a nominee…", jp: "ノミネートを選択…" },

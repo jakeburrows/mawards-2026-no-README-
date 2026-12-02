@@ -202,7 +202,7 @@ export default function App() {
               <h2>{t("whoYou", lang)}</h2>
               <p className="hint">{t("whoYouHint", lang)}</p>
               <label className="field-label">
-                <span>{t("selectPerson", lang)}</span>
+                <span>{t("yourName", lang)}</span>
                 <select
                   value={voterId}
                   onChange={(e) => setVoterId(e.target.value)}
