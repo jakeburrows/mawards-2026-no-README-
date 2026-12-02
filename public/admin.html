@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>M|AWARDS 2026 Admin</title>
+    <style>
+      :root {
+        font-family: "Outfit", system-ui, sans-serif;
+        color: #f3eee4;
+        background: #081510;
+      }
+      body {
+        max-width: 720px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      h1 {
+        font-family: Syne, sans-serif;
+      }
+      input,
+      button {
+        font: inherit;
+        padding: 0.65rem 0.85rem;
+        border-radius: 10px;
+        border: 1px solid rgba(243, 238, 228, 0.2);
+        background: #10241c;
+        color: inherit;
+      }
+      button {
+        background: #e2c15a;
+        color: #1a1408;
+        border: 0;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .row {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin: 1rem 0;
+      }
+      pre {
+        white-space: pre-wrap;
+        background: #10241c;
+        padding: 1rem;
+        border-radius: 12px;
+        overflow: auto;
+      }
+      .muted {
+        color: #c9c0ae;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>M|AWARDS 2026 Admin</h1>
+    <p class="muted">
+      Paste the <code>ADMIN_TOKEN</code> env value to download CSV or view tallies.
+      Ties keep all co-leaders.
+    </p>
+    <div class="row">
+      <input id="token" type="password" placeholder="ADMIN_TOKEN" style="flex: 1" />
+      <button id="csv" type="button">Download CSV</button>
+      <button id="json" type="button">Show tallies</button>
+    </div>
+    <pre id="out">Waiting…</pre>
+    <script>
+      const tokenEl = document.getElementById("token");
+      const out = document.getElementById("out");
+
+      document.getElementById("csv").onclick = () => {
+        const token = tokenEl.value.trim();
+        if (!token) {
+          out.textContent = "Token required";
+          return;
+        }
+        window.location.href =
+          "/api/admin-results?format=csv&token=" + encodeURIComponent(token);
+      };
+
+      document.getElementById("json").onclick = async () => {
+        const token = tokenEl.value.trim();
+        if (!token) {
+          out.textContent = "Token required";
+          return;
+        }
+        out.textContent = "Loading…";
+        try {
+          const res = await fetch(
+            "/api/admin-results?format=json&token=" + encodeURIComponent(token),
+          );
+          if (!res.ok) {
+            out.textContent = "Error " + res.status;
+            return;
+          }
+          const data = await res.json();
+          out.textContent = JSON.stringify(data.summary, null, 2);
+        } catch (e) {
+          out.textContent = String(e);
+        }
+      };
+    </script>
+  </body>
+</html>
