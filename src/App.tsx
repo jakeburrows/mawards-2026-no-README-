@@ -144,33 +144,35 @@ export default function App() {
         </main>
       ) : phase === "gate" ? (
         <main className="hero">
-          <p className="brand reveal">
-            {t("brand", lang)} <span>{t("year", lang)}</span>
-          </p>
-          <h1 className="reveal delay-1">{t("tagline", lang)}</h1>
-          <p className="lede reveal delay-2">
-            {lang === "en"
-              ? "Tokyo office peer awards — one ballot, eleven categories, zero self-votes."
-              : "東京オフィスのピア賞。11カテゴリ、自分への投票なし。"}
-          </p>
-          <form className="gate reveal delay-3" onSubmit={unlock}>
-            <label>
-              <span>{t("passwordTitle", lang)}</span>
-              <input
-                type="password"
-                autoComplete="current-password"
-                placeholder={t("passwordPlaceholder", lang)}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </label>
-            <p className="hint">{t("passwordHint", lang)}</p>
-            {gateError ? <p className="error">{gateError}</p> : null}
-            <button type="submit" className="cta">
-              {t("enter", lang)}
-            </button>
-          </form>
+          <div className="hero-copy">
+            <p className="brand reveal">
+              {t("brand", lang)} <span>{t("year", lang)}</span>
+            </p>
+            <h1 className="reveal delay-1">{t("tagline", lang)}</h1>
+            <p className="lede reveal delay-2">
+              {lang === "en"
+                ? "Tokyo office peer awards — one ballot, eleven categories, zero self-votes."
+                : "東京オフィスのピア賞。11カテゴリ、自分への投票なし。"}
+            </p>
+            <form className="gate reveal delay-3" onSubmit={unlock}>
+              <label>
+                <span>{t("passwordTitle", lang)}</span>
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  placeholder={t("passwordPlaceholder", lang)}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </label>
+              <p className="hint">{t("passwordHint", lang)}</p>
+              {gateError ? <p className="error">{gateError}</p> : null}
+              <button type="submit" className="cta">
+                {t("enter", lang)}
+              </button>
+            </form>
+          </div>
           <div className="hero-plane" aria-hidden="true">
             <div className="polaroid">
               <div className="polaroid-photo" />

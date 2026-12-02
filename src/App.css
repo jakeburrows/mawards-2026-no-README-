@@ -148,8 +148,9 @@
   margin: 0 auto;
 }
 
-.hero > :not(.hero-plane) {
+.hero-copy {
   min-width: 0;
+  align-self: center;
 }
 
 .hero.closed,
