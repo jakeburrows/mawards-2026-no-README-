@@ -164,12 +164,12 @@
 .brand {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(2.4rem, 6.5vw, 4.4rem);
+  font-size: clamp(2.2rem, 5.5vw, 4rem);
   letter-spacing: -0.03em;
   line-height: 0.95;
   margin: 0 0 1rem;
   max-width: 100%;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
 .brand.compact {

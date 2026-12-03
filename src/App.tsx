@@ -14,10 +14,11 @@ type Phase = "gate" | "ballot" | "done";
 const BASE = import.meta.env.BASE_URL;
 const PHOTO = {
   /** Cool sunglasses team Japan group — hero */
-  hero: `${BASE}photos/tokyo-cool.jpg`,
+  hero: `${BASE}photos/hero-team.jpg`,
   /** Full office thank-you group */
   group: `${BASE}photos/tokyo-hero.jpg`,
   collage: `${BASE}photos/tokyo-collage.jpg`,
+  cool: `${BASE}photos/tokyo-cool.jpg`,
   snow: `${BASE}photos/side-snow.jpg`,
   party: `${BASE}photos/side-party.jpg`,
   fuji: `${BASE}photos/side-fuji.jpg`,
