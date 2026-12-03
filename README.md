@@ -8,7 +8,8 @@ After Pages is enabled (Settings → Pages → Source: **GitHub Actions**):
 
 https://jakeburrows.github.io/mawards-2026-no-README-/
 
-Admin helper: `/admin.html`
+Admin helper: `/admin.html`  
+Results slides: `/results.html`
 
 ## Voting
 
