@@ -31,8 +31,17 @@ const HERO_SLIDES = [
   PHOTO.crowd,
 ] as const;
 
-const LEFT_RAIL = [PHOTO.foyer, PHOTO.queue, PHOTO.hall] as const;
-const RIGHT_RAIL = [PHOTO.crowd, PHOTO.nasdaq, PHOTO.timesSquare] as const;
+const LEFT_RAIL_SLOTS = [
+  [PHOTO.foyer, PHOTO.crowd, PHOTO.timesSquare],
+  [PHOTO.queue, PHOTO.hall, PHOTO.nasdaq],
+  [PHOTO.hall, PHOTO.timesSquare, PHOTO.foyer],
+] as const;
+
+const RIGHT_RAIL_SLOTS = [
+  [PHOTO.crowd, PHOTO.foyer, PHOTO.queue],
+  [PHOTO.nasdaq, PHOTO.timesSquare, PHOTO.hall],
+  [PHOTO.timesSquare, PHOTO.crowd, PHOTO.foyer],
+] as const;
 
 const SIDEBAR_PHOTOS = [
   PHOTO.foyer,
@@ -212,14 +221,10 @@ export default function App() {
       ) : (
         <main className="ballot">
           <aside className="ballot-rail left" aria-hidden="true">
-            {LEFT_RAIL.map((src, i) => (
+            {LEFT_RAIL_SLOTS.map((photos, i) => (
               <PhotoSlideshow
                 key={`left-${i}`}
-                photos={[
-                  src,
-                  SIDEBAR_PHOTOS[(i + 2) % SIDEBAR_PHOTOS.length],
-                  SIDEBAR_PHOTOS[(i + 4) % SIDEBAR_PHOTOS.length],
-                ]}
+                photos={photos}
                 intervalMs={4800 + i * 700}
                 className="rail-slideshow"
                 imgClassName="rail-photo"
@@ -392,14 +397,10 @@ export default function App() {
           </div>
 
           <aside className="ballot-rail right" aria-hidden="true">
-            {RIGHT_RAIL.map((src, i) => (
+            {RIGHT_RAIL_SLOTS.map((photos, i) => (
               <PhotoSlideshow
                 key={`right-${i}`}
-                photos={[
-                  src,
-                  SIDEBAR_PHOTOS[(i + 1) % SIDEBAR_PHOTOS.length],
-                  SIDEBAR_PHOTOS[(i + 3) % SIDEBAR_PHOTOS.length],
-                ]}
+                photos={photos}
                 intervalMs={5200 + i * 650}
                 className="rail-slideshow"
                 imgClassName="rail-photo"
