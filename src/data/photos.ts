@@ -10,7 +10,6 @@ const FILES = [
   "jp-crop-004.jpg",
   "jp-crop-005.jpg",
   "jp-crop-006.jpg",
-  "jp-crop-007.jpg",
   "jp-crop-008.jpg",
   "jp-crop-009.jpg",
   "jp-crop-010.jpg",
