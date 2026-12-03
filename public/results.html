@@ -451,6 +451,18 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
         });
       }
 
+      async function toDataUrl(url) {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Failed to load " + url);
+        const blob = await res.blob();
+        return await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+      }
+
       async function exportPpt() {
         if (!tallies) return;
         if (typeof PptxGenJS === "undefined") {
@@ -458,34 +470,161 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
           return;
         }
         const hide = document.getElementById("hideCounts").checked;
+        document.getElementById("status").textContent = "Building PPTX to match card layout…";
+
+        // Prefetch category art so slides match on-screen cards
+        const artById = {};
+        await Promise.all(
+          tallies.ranked.map(async (r) => {
+            try {
+              artById[r.cat.id] = await toDataUrl(BASE + r.cat.image);
+            } catch {
+              artById[r.cat.id] = null;
+            }
+          }),
+        );
+
         const pptx = new PptxGenJS();
         pptx.defineLayout({ name: "MAWARDS", width: 13.333, height: 7.5 });
         pptx.layout = "MAWARDS";
         pptx.author = "M|AWARDS 2026";
         pptx.title = "M|AWARDS 2026 Results";
 
+        const BG = "081510";
+        const PANEL = "10241C";
+        const LINE = "3A4F45";
+        const GOLD = "F0D078";
+        const ICE = "8FD0DA";
+        const INK = "FFF8EE";
+        const MUTED = "F0E6D4";
+
+        // Title slide — same brand treatment as the results header
         const title = pptx.addSlide();
-        title.background = { color: "081510" };
-        title.addText("M|AWARDS 2026", { x: 0.8, y: 2.4, w: 11.7, h: 1, fontSize: 44, fontFace: "Arial", color: "F0D078", bold: true });
-        title.addText("Tokyo office peer awards", { x: 0.8, y: 3.4, w: 11.7, h: 0.6, fontSize: 24, fontFace: "Arial", color: "FFF8EE" });
-        title.addText(`${tallies.ballotCount} anonymous ballots`, { x: 0.8, y: 4.2, w: 11.7, h: 0.4, fontSize: 16, fontFace: "Arial", color: "F0E6D4" });
+        title.background = { color: BG };
+        title.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
+          x: 0.7, y: 1.7, w: 11.9, h: 4.1,
+          fill: { color: PANEL },
+          line: { color: LINE, width: 1 },
+          rectRadius: 0.28,
+        });
+        title.addText("M|AWARDS 2026", {
+          x: 1.1, y: 2.35, w: 11.1, h: 0.9,
+          fontSize: 44, fontFace: "Arial", color: GOLD, bold: true,
+        });
+        title.addText("Tokyo office peer awards", {
+          x: 1.1, y: 3.3, w: 11.1, h: 0.5,
+          fontSize: 24, fontFace: "Arial", color: INK,
+        });
+        title.addText(`${tallies.ballotCount} anonymous ballot(s)`, {
+          x: 1.1, y: 4.1, w: 11.1, h: 0.4,
+          fontSize: 16, fontFace: "Arial", color: MUTED,
+        });
 
         for (const r of tallies.ranked) {
           const s = pptx.addSlide();
-          s.background = { color: "081510" };
-          s.addText(`${String(r.cat.order).padStart(2, "0")} / 11`, { x: 0.8, y: 0.55, w: 4, h: 0.35, fontSize: 14, fontFace: "Arial", color: "F0D078", bold: true });
-          s.addText(r.cat.en, { x: 0.8, y: 1.0, w: 11.7, h: 0.7, fontSize: 32, fontFace: "Arial", color: "FFFFFF", bold: true });
-          s.addText(r.cat.jp, { x: 0.8, y: 1.7, w: 11.7, h: 0.4, fontSize: 18, fontFace: "Arial", color: "F0E6D4" });
-          s.addText("WINNER", { x: 0.8, y: 2.5, w: 11.7, h: 0.35, fontSize: 14, fontFace: "Arial", color: "8FD0DA", bold: true });
-          s.addText(r.winner ? r.winner.name : "TBD", { x: 0.8, y: 2.95, w: 11.7, h: 1, fontSize: 40, fontFace: "Arial", color: "FFFFFF", bold: true });
-          if (!hide && r.winner) {
-            s.addText(`${r.winner.votes} vote${r.winner.votes === 1 ? "" : "s"}`, { x: 0.8, y: 4.0, w: 11.7, h: 0.4, fontSize: 18, fontFace: "Arial", color: "F0D078", bold: true });
+          s.background = { color: BG };
+
+          // Outer card panel — mirrors .slide
+          s.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
+            x: 0.55, y: 0.55, w: 12.2, h: 6.4,
+            fill: { color: PANEL },
+            line: { color: LINE, width: 1 },
+            rectRadius: 0.28,
+          });
+
+          const artX = 0.95;
+          const artY = 1.15;
+          const artSize = 2.35;
+          if (artById[r.cat.id]) {
+            // Rounded frame behind image
+            s.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
+              x: artX - 0.04, y: artY - 0.04, w: artSize + 0.08, h: artSize + 0.08,
+              fill: { color: PANEL },
+              line: { color: LINE, width: 1 },
+              rectRadius: 0.22,
+            });
+            s.addImage({
+              data: artById[r.cat.id],
+              x: artX, y: artY, w: artSize, h: artSize,
+            });
           }
+
+          const tx = 3.7;
+          const tw = 8.5;
+          s.addText(`${String(r.cat.order).padStart(2, "0")} / 11`, {
+            x: tx, y: 1.05, w: tw, h: 0.35,
+            fontSize: 14, fontFace: "Arial", color: GOLD, bold: true,
+            charSpacing: 4,
+          });
+          s.addText(r.cat.en, {
+            x: tx, y: 1.4, w: tw, h: 0.55,
+            fontSize: 30, fontFace: "Arial", color: "FFFFFF", bold: true,
+          });
+          s.addText(r.cat.jp, {
+            x: tx, y: 1.95, w: tw, h: 0.35,
+            fontSize: 16, fontFace: "Arial", color: MUTED, bold: true,
+          });
+          s.addText("WINNER", {
+            x: tx, y: 2.55, w: tw, h: 0.3,
+            fontSize: 13, fontFace: "Arial", color: ICE, bold: true,
+            charSpacing: 3,
+          });
+          s.addText(r.winner ? r.winner.name : "TBD", {
+            x: tx, y: 2.85, w: tw, h: 0.85,
+            fontSize: 36, fontFace: "Arial", color: "FFFFFF", bold: true,
+            valign: "middle",
+          });
+          if (!hide && r.winner) {
+            s.addText(`${r.winner.votes} vote${r.winner.votes === 1 ? "" : "s"}`, {
+              x: tx, y: 3.7, w: tw, h: 0.35,
+              fontSize: 18, fontFace: "Arial", color: GOLD, bold: true,
+            });
+          }
+
+          // Runner-up rows — same as .runner cards
           const runners = r.entries.slice(1, 4);
           runners.forEach((x, idx) => {
-            const label = hide ? `${idx + 2}. ${x.name}` : `${idx + 2}. ${x.name}  (${x.votes})`;
-            s.addText(label, { x: 0.8, y: 4.7 + idx * 0.45, w: 11.7, h: 0.4, fontSize: 18, fontFace: "Arial", color: "FFF8EE" });
+            const y = 4.3 + idx * 0.7;
+            s.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
+              x: tx, y, w: tw, h: 0.58,
+              fill: { color: "0C1E16" },
+              line: { color: LINE, width: 1 },
+              rectRadius: 0.12,
+            });
+            s.addText(`${idx + 2}. ${x.name}`, {
+              x: tx + 0.2, y, w: tw - 1.6, h: 0.58,
+              fontSize: 16, fontFace: "Arial", color: INK, bold: true, valign: "middle",
+            });
+            if (!hide) {
+              s.addText(String(x.votes), {
+                x: tx + tw - 1.3, y, w: 1.0, h: 0.58,
+                fontSize: 16, fontFace: "Arial", color: GOLD, bold: true,
+                align: "right", valign: "middle",
+              });
+            }
           });
+
+          // Vote share bar under the art — matches card .bar
+          if (!hide && r.total && r.winner) {
+            const pct = r.winner.votes / r.total;
+            const barX = artX;
+            const barY = artY + artSize + 0.35;
+            const barW = artSize;
+            s.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
+              x: barX, y: barY, w: barW, h: 0.12,
+              fill: { color: "1A2E24" },
+              line: { color: "1A2E24", width: 0 },
+              rectRadius: 0.06,
+            });
+            if (pct > 0.02) {
+              s.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
+                x: barX, y: barY, w: Math.max(0.12, barW * pct), h: 0.12,
+                fill: { color: GOLD },
+                line: { color: GOLD, width: 0 },
+                rectRadius: 0.06,
+              });
+            }
+          }
         }
 
         await pptx.writeFile({ fileName: "mawards-2026-results.pptx" });

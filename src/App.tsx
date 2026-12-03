@@ -11,7 +11,7 @@ import {
   isVotingOpen,
   VOTING_CLOSES_AT,
 } from "./data/config";
-import { PEOPLE, peopleForCategory, voterCodeFor } from "./data/people";
+import { PEOPLE, peopleForCategory } from "./data/people";
 import { PersonSelect } from "./components/PersonSelect";
 import { PhotoSlideshow } from "./components/PhotoSlideshow";
 import { photoChunk, railPhotos } from "./data/photos";
@@ -309,7 +309,7 @@ export default function App() {
                     <option value="">{t("selectPerson", lang)}</option>
                     {peopleForCategory().map((p) => (
                       <option key={p.id} value={p.id}>
-                        {voterCodeFor(p.id)} · {p.name} — {p.department}
+                        {p.name} — {p.department}
                       </option>
                     ))}
                   </select>
