@@ -1,3 +1,10 @@
+export type AlumniAward = {
+  /** Only show trophy when voting in this category */
+  categoryId: string;
+  labelEn: string;
+  labelJp: string;
+};
+
 export type Person = {
   id: string;
   name: string;
@@ -5,8 +12,8 @@ export type Person = {
   department: string;
   /** Eligible for Rookie of the Year (calendar year 2026 joiners) */
   isRookie: boolean;
-  /** Prior award labels shown as alumni notes */
-  alumniNotes?: string[];
+  /** Past wins — trophy only appears in the matching category dropdown */
+  alumniAwards?: AlumniAward[];
 };
 
 /**
@@ -48,9 +55,8 @@ export const PEOPLE: Person[] = [
     id: "keiko-okada",
     name: "Keiko Okada",
     title: "Sr Manager, Field Marketing",
-    department: "Management",
+    department: "Central Functions",
     isRookie: false,
-    alumniNotes: ["Fashionista (past)"],
   },
   {
     id: "lucy-li",
@@ -176,7 +182,7 @@ export const PEOPLE: Person[] = [
     title: "Enterprise Client Success Executive II",
     department: "CS",
     isRookie: false,
-    alumniNotes: ["Client Success Award"],
+    alumniAwards: [{ categoryId: "client-excellence", labelEn: "Client Success Award", labelJp: "クライアントサクセス賞" }],
   },
   {
     id: "enika-liu",
@@ -205,7 +211,7 @@ export const PEOPLE: Person[] = [
     title: "Enterprise Client Success Executive",
     department: "CS",
     isRookie: false,
-    alumniNotes: ["Rookie of the Year"],
+    alumniAwards: [{ categoryId: "rookie", labelEn: "Rookie of the Year", labelJp: "ルーキー・オブ・ザ・イヤー" }],
   },
   {
     id: "chihiro-saito",
@@ -213,7 +219,7 @@ export const PEOPLE: Person[] = [
     title: "Enterprise Client Success Executive",
     department: "CS",
     isRookie: false,
-    alumniNotes: ["Culture Captain"],
+    alumniAwards: [{ categoryId: "culture-captain", labelEn: "Culture Captain", labelJp: "カルチャーキャプテン" }],
   },
   {
     id: "mao-matsumoto",
@@ -286,7 +292,7 @@ export const PEOPLE: Person[] = [
     title: "Enterprise Corporate Sales",
     department: "ECS",
     isRookie: false,
-    alumniNotes: ["Emerging Leader"],
+    alumniAwards: [{ categoryId: "emerging-leader", labelEn: "Emerging Leader", labelJp: "エマージングリーダー" }],
   },
   {
     id: "satoru-kamibayashi",
@@ -303,7 +309,7 @@ export const PEOPLE: Person[] = [
     title: "Sr Business Development Representative",
     department: "BDR",
     isRookie: false,
-    alumniNotes: ["Super Hero Sidekick"],
+    alumniAwards: [{ categoryId: "sidekick", labelEn: "Super Hero Sidekick", labelJp: "スーパーヒーロー相棒" }],
   },
   {
     id: "takumine-matsuo",
@@ -336,21 +342,21 @@ export const PEOPLE: Person[] = [
     isRookie: false,
   },
 
-  // Managed Service
+  // Central Functions (Managed Service)
   {
     id: "anzu-kobayashi",
     name: "Anzu Kobayashi",
     title: "Managed Services Associate",
-    department: "Managed Service",
+    department: "Central Functions",
     isRookie: true,
   },
 
-  // Solutions
+  // CS (Solutions)
   {
     id: "kumpei-otsuka",
     name: "Kumpei Otsuka",
     title: "Solutions Consultant",
-    department: "Solutions",
+    department: "CS",
     isRookie: false,
   },
 
@@ -377,12 +383,12 @@ export const PEOPLE: Person[] = [
     isRookie: true,
   },
 
-  // Admin
+  // Central Functions (Admin)
   {
     id: "airi-smith",
     name: "Airi Smith",
     title: "Administrative Assistant",
-    department: "Admin",
+    department: "Central Functions",
     isRookie: true,
   },
 
@@ -416,12 +422,12 @@ export const PEOPLE: Person[] = [
     isRookie: true,
   },
 
-  // Product Support
+  // CS (Product Support)
   {
     id: "yuki-yamaguchi",
     name: "Yuki Yamaguchi",
     title: "Product Support Expert",
-    department: "Product Support",
+    department: "CS",
     isRookie: true,
   },
 
@@ -446,7 +452,7 @@ export const PEOPLE: Person[] = [
     title: "Sr Client Project Management Specialist",
     department: "Client Insights",
     isRookie: false,
-    alumniNotes: ["Work Hard Play Hard"],
+    alumniAwards: [{ categoryId: "whph", labelEn: "Work Hard Play Hard", labelJp: "ワークハード・プレイハード" }],
   },
   {
     id: "mone-sano",
@@ -456,19 +462,19 @@ export const PEOPLE: Person[] = [
     isRookie: false,
   },
 
-  // Central / shared
+  // Central Functions / Talent / Collections
   {
     id: "tomoka-aiyama",
     name: "Tomoka Aiyama",
     title: "Deal Desk Analyst",
-    department: "Deal Desk",
+    department: "Central Functions",
     isRookie: false,
   },
   {
     id: "akari-matsumoto",
     name: "Akari Matsumoto",
     title: "Field Marketing Manager",
-    department: "Marketing",
+    department: "Central Functions",
     isRookie: false,
   },
   {
@@ -495,38 +501,32 @@ export const PEOPLE: Person[] = [
 ];
 
 export const DEPARTMENT_ORDER = [
-  "Management",
-  "Enterprise Sales",
+  "BDR",
   "CA (MM/SMB Sales)",
   "CS",
-  "ECS",
-  "BDR",
-  "Renewals",
-  "Managed Service",
-  "Solutions",
-  "Implementation",
-  "Admin",
-  "SMB Client Success",
-  "Product Support",
+  "Central Functions",
   "Client Insights",
-  "Deal Desk",
-  "Marketing",
-  "Talent Acquisition",
   "Collections",
+  "ECS",
+  "Enterprise Sales",
+  "Implementation",
+  "Management",
+  "Renewals",
+  "SMB Client Success",
+  "Talent Acquisition",
 ] as const;
 
 export function peopleForCategory(rookiesOnly?: boolean): Person[] {
   const list = rookiesOnly ? PEOPLE.filter((p) => p.isRookie) : PEOPLE;
-  return [...list].sort((a, b) => {
-    const da = DEPARTMENT_ORDER.indexOf(
-      a.department as (typeof DEPARTMENT_ORDER)[number],
-    );
-    const db = DEPARTMENT_ORDER.indexOf(
-      b.department as (typeof DEPARTMENT_ORDER)[number],
-    );
-    if (da !== db) return da - db;
-    return a.name.localeCompare(b.name);
-  });
+  // Alphabetical by name for nominee dropdowns
+  return [...list].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export function awardForCategory(
+  person: Person,
+  categoryId: string,
+): AlumniAward | undefined {
+  return person.alumniAwards?.find((a) => a.categoryId === categoryId);
 }
 
 export function personById(id: string): Person | undefined {

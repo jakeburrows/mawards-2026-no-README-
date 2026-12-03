@@ -4,7 +4,7 @@ import { DEFAULT_VOTE_PASSWORD, isVotingOpen, VOTING_CLOSES_AT } from "./data/co
 import { PEOPLE, peopleForCategory } from "./data/people";
 import { PersonSelect } from "./components/PersonSelect";
 import { PhotoSlideshow } from "./components/PhotoSlideshow";
-import { photoChunk } from "./data/photos";
+import { photoChunk, railPhotos } from "./data/photos";
 import { submitBallot } from "./lib/submitBallot";
 import { t, type Lang } from "./i18n";
 import "./App.css";
@@ -13,11 +13,10 @@ type Shoutout = { personId: string; note: string };
 
 type Phase = "gate" | "ballot" | "done";
 
-/** Login hero cycles a wide Japan set; ballot rails get interleaved chunks. */
+/** Login hero cycles a wide Japan set; ballot rails use static stacked photos. */
 const HERO_SLIDES = photoChunk(0, 18);
-const LEFT_RAIL_SLOTS = [0, 1, 2].map((i) => photoChunk(i * 3, 16));
-const RIGHT_RAIL_SLOTS = [0, 1, 2].map((i) => photoChunk(i * 3 + 27, 16));
-const MOBILE_STRIP = photoChunk(9, 12);
+const LEFT_RAIL = railPhotos("left");
+const RIGHT_RAIL = railPhotos("right");
 
 function initialVotes(): Record<string, string> {
   return Object.fromEntries(CATEGORIES.map((c) => [c.id, ""]));
@@ -50,6 +49,14 @@ export default function App() {
   );
 
   const chips = lang === "jp" ? SHOUTOUT_CHIPS_JP : SHOUTOUT_CHIPS_EN;
+
+  const shoutoutPeople = useMemo(
+    () =>
+      [...PEOPLE]
+        .filter((p) => p.id !== voterId)
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [voterId],
+  );
 
   function unlock(e: React.FormEvent) {
     e.preventDefault();
@@ -189,14 +196,14 @@ export default function App() {
       ) : (
         <main className="ballot">
           <aside className="ballot-rail left" aria-hidden="true">
-            {LEFT_RAIL_SLOTS.map((photos, i) => (
-              <PhotoSlideshow
-                key={`left-${i}`}
-                photos={photos}
-                intervalMs={4800 + i * 700}
-                className="rail-slideshow"
-                imgClassName="rail-photo"
-              />
+            {LEFT_RAIL.map((photo, i) => (
+              <figure
+                key={`left-${photo.src}`}
+                className={`rail-shot ${photo.landscape ? "is-landscape" : "is-portrait"}`}
+                style={{ animationDelay: `${(i % 5) * -1.1}s` }}
+              >
+                <img src={photo.src} alt="" loading="lazy" />
+              </figure>
             ))}
           </aside>
 
@@ -208,18 +215,6 @@ export default function App() {
               <p className="progress">
                 {t("progress", lang)}: {filled}/{CATEGORIES.length}
               </p>
-            </div>
-
-            <div className="ballot-strip" aria-hidden="true">
-              {MOBILE_STRIP.map((_, i) => (
-                <PhotoSlideshow
-                  key={`strip-${i}`}
-                  photos={photoChunk(i * 5, 10)}
-                  intervalMs={4000 + i * 400}
-                  className="strip-slideshow"
-                  imgClassName="strip-photo"
-                />
-              ))}
             </div>
 
             <form onSubmit={submit}>
@@ -244,31 +239,34 @@ export default function App() {
               </section>
 
               {CATEGORIES.map((cat) => (
-                <section
-                  key={cat.id}
-                  className={`category tone-${cat.tone}`}
-                  id={cat.id}
-                >
-                  <div className="cat-body">
-                    <div className="cat-head">
-                      <p className="cat-tone">
-                        {cat.tone === "fun" ? t("fun", lang) : t("culture", lang)}
-                      </p>
-                      <h2>{lang === "jp" ? cat.jp : cat.en}</h2>
-                      <p className="cat-desc">
-                        {lang === "jp" ? cat.descriptionJp : cat.descriptionEn}
-                      </p>
-                      {cat.rookiesOnly ? (
-                        <p className="rookie-flag">{t("rookieOnly", lang)}</p>
-                      ) : null}
-                    </div>
-                    <PersonSelect
-                      lang={lang}
-                      value={votes[cat.id]}
-                      onChange={(id) => setVote(cat.id, id)}
-                      excludeId={voterId || undefined}
-                      rookiesOnly={cat.rookiesOnly}
+                <section key={cat.id} className="category" id={cat.id}>
+                  <div className="cat-layout">
+                    <img
+                      className="cat-art"
+                      src={cat.image}
+                      alt=""
+                      loading="lazy"
                     />
+                    <div className="cat-body">
+                      <div className="cat-head">
+                        <p className="cat-num">{String(cat.order).padStart(2, "0")}</p>
+                        <h2>{lang === "jp" ? cat.jp : cat.en}</h2>
+                        <p className="cat-desc">
+                          {lang === "jp" ? cat.descriptionJp : cat.descriptionEn}
+                        </p>
+                        {cat.rookiesOnly ? (
+                          <p className="rookie-flag">{t("rookieOnly", lang)}</p>
+                        ) : null}
+                      </div>
+                      <PersonSelect
+                        lang={lang}
+                        categoryId={cat.id}
+                        value={votes[cat.id]}
+                        onChange={(id) => setVote(cat.id, id)}
+                        excludeId={voterId || undefined}
+                        rookiesOnly={cat.rookiesOnly}
+                      />
+                    </div>
                   </div>
                 </section>
               ))}
@@ -289,7 +287,7 @@ export default function App() {
                         }}
                       >
                         <option value="">{t("selectNominee", lang)}</option>
-                        {PEOPLE.filter((p) => p.id !== voterId).map((p) => (
+                        {shoutoutPeople.map((p) => (
                           <option key={p.id} value={p.id}>
                             {p.name}
                           </option>
@@ -362,14 +360,14 @@ export default function App() {
           </div>
 
           <aside className="ballot-rail right" aria-hidden="true">
-            {RIGHT_RAIL_SLOTS.map((photos, i) => (
-              <PhotoSlideshow
-                key={`right-${i}`}
-                photos={photos}
-                intervalMs={5200 + i * 650}
-                className="rail-slideshow"
-                imgClassName="rail-photo"
-              />
+            {RIGHT_RAIL.map((photo, i) => (
+              <figure
+                key={`right-${photo.src}`}
+                className={`rail-shot ${photo.landscape ? "is-landscape" : "is-portrait"}`}
+                style={{ animationDelay: `${(i % 5) * -1.4}s` }}
+              >
+                <img src={photo.src} alt="" loading="lazy" />
+              </figure>
             ))}
           </aside>
         </main>

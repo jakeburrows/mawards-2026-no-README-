@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import {
   DEPARTMENT_ORDER,
+  awardForCategory,
   peopleForCategory,
   type Person,
 } from "../data/people";
@@ -13,12 +14,15 @@ type Props = {
   onChange: (id: string) => void;
   excludeId?: string;
   rookiesOnly?: boolean;
+  /** Current award category — trophies only show for matching past wins */
+  categoryId: string;
   id?: string;
 };
 
-function optionLabel(p: Person, lang: Lang): string {
+function optionLabel(p: Person, lang: Lang, categoryId: string): string {
+  const award = awardForCategory(p, categoryId);
   const base = `${p.name} — ${p.title}`;
-  if (!p.alumniNotes?.length) return base;
+  if (!award) return base;
   return `🏆 ${base} · ${t("pastWinnerTag", lang)}`;
 }
 
@@ -28,6 +32,7 @@ export function PersonSelect({
   onChange,
   excludeId,
   rookiesOnly,
+  categoryId,
   id,
 }: Props) {
   const [dept, setDept] = useState<string>("");
@@ -51,6 +56,9 @@ export function PersonSelect({
   const selected: Person | undefined = peopleForCategory(rookiesOnly).find(
     (p) => p.id === value,
   );
+  const selectedAward = selected
+    ? awardForCategory(selected, categoryId)
+    : undefined;
 
   return (
     <div className="person-select">
@@ -80,14 +88,15 @@ export function PersonSelect({
           <option value="">{t("selectNominee", lang)}</option>
           {people.map((p) => (
             <option key={p.id} value={p.id}>
-              {optionLabel(p, lang)}
+              {optionLabel(p, lang, categoryId)}
             </option>
           ))}
         </select>
       </label>
-      {selected?.alumniNotes?.length ? (
+      {selectedAward ? (
         <p className="alumni-note">
-          🏆 {t("alumni", lang)}: {selected.alumniNotes.join(" · ")}
+          🏆 {t("alumni", lang)}:{" "}
+          {lang === "jp" ? selectedAward.labelJp : selectedAward.labelEn}
         </p>
       ) : null}
     </div>

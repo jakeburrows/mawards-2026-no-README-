@@ -76,8 +76,6 @@ const copy = {
     en: "Something went wrong. Try again in a moment.",
     jp: "送信に失敗しました。少し待って再試行してください。",
   },
-  culture: { en: "Culture", jp: "カルチャー" },
-  fun: { en: "Fun", jp: "ネタ枠" },
 } as const;
 
 export type CopyKey = keyof typeof copy;
