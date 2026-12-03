@@ -17,6 +17,7 @@ import { PhotoSlideshow } from "./components/PhotoSlideshow";
 import { photoChunk, railPhotos } from "./data/photos";
 import {
   clearDraft,
+  deviceHasVoted,
   hasSubmitted,
   loadDraft,
   markSubmitted,
@@ -93,6 +94,23 @@ export default function App() {
   function unlock(e: React.FormEvent) {
     e.preventDefault();
     const entered = password.trim();
+    const locked = deviceHasVoted();
+
+    // After any successful vote on this device, the normal office password
+    // cannot reopen the ballot — only the revote password can.
+    if (locked) {
+      if (entered === REVOTE_PASSWORD) {
+        setGateError("");
+        setRevotePassword(REVOTE_PASSWORD);
+        setPhase("ballot");
+      } else if (entered === DEFAULT_VOTE_PASSWORD) {
+        setGateError(t("gateLockedAfterVote", lang));
+      } else {
+        setGateError(t("badPassword", lang));
+      }
+      return;
+    }
+
     if (entered === DEFAULT_VOTE_PASSWORD) {
       setGateError("");
       setRevotePassword("");

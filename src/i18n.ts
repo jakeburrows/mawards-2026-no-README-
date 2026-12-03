@@ -20,6 +20,10 @@ const copy = {
   passwordPlaceholder: { en: "Enter password", jp: "パスワードを入力" },
   enter: { en: "Start voting", jp: "投票をはじめる" },
   badPassword: { en: "Nope — try again.", jp: "パスワードが違います。" },
+  gateLockedAfterVote: {
+    en: "This device already submitted a ballot. Use the revote password to open voting again.",
+    jp: "この端末ではすでに投票済みです。再度開くには再投票パスワードを入力してください。",
+  },
   closedTitle: { en: "Voting is closed", jp: "投票は終了しました" },
   closedBody: {
     en: "Thanks for making someone’s year brighter. Results coming soon.",

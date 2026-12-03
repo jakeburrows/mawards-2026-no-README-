@@ -3,8 +3,10 @@ import type { Lang } from "../i18n";
 
 const DRAFT_KEY = "mawards-2026-ballot-draft";
 const SUBMITTED_KEY = "mawards-2026-submitted-voters";
+const DEVICE_VOTED_KEY = "mawards-2026-device-voted";
 const LOG_KEY = "mawards-2026-ballot-log";
 const COOKIE = "mawards2026_voted";
+const DEVICE_COOKIE = "mawards2026_device";
 
 export type ShoutoutDraft = { personId: string; note: string };
 
@@ -73,14 +75,24 @@ export function hasSubmitted(voterId: string): boolean {
   return listSubmitted().includes(voterId);
 }
 
+/** True once this browser/device has cast at least one ballot. */
+export function deviceHasVoted(): boolean {
+  if (localStorage.getItem(DEVICE_VOTED_KEY) === "1") return true;
+  if (cookieValue(DEVICE_COOKIE) === "1") return true;
+  return listSubmitted().length > 0;
+}
+
 /** Lock this voter immediately so a second submit needs the revote password. */
 export function markSubmitted(voterId: string): void {
   const set = new Set(listSubmitted());
   set.add(voterId);
   const list = [...set];
   localStorage.setItem(SUBMITTED_KEY, JSON.stringify(list));
-  // Mirror into a cookie so a casual localStorage clear still blocks re-votes.
-  document.cookie = `${COOKIE}=${encodeURIComponent(list.join(","))};path=/;max-age=${60 * 60 * 24 * 60};SameSite=Lax`;
+  localStorage.setItem(DEVICE_VOTED_KEY, "1");
+  // Mirror into cookies so a casual localStorage clear still blocks re-entry.
+  const maxAge = 60 * 60 * 24 * 60;
+  document.cookie = `${COOKIE}=${encodeURIComponent(list.join(","))};path=/;max-age=${maxAge};SameSite=Lax`;
+  document.cookie = `${DEVICE_COOKIE}=1;path=/;max-age=${maxAge};SameSite=Lax`;
 }
 
 function listSubmitted(): string[] {
