@@ -2,7 +2,7 @@
   --bg: #081510;
   --bg-2: #10241c;
   --ink: #f3eee4;
-  --ink-muted: #c9c0ae;
+  --ink-muted: #e4dccb;
   --gold: #e2c15a;
   --berry: #b84a55;
   --ice: #6eb8c4;
@@ -208,7 +208,12 @@
 .cat-desc,
 .alumni-note,
 .rookie-flag {
-  color: var(--ink-muted);
+  color: #efe8da;
+}
+
+.hint,
+.cat-desc {
+  font-weight: 450;
 }
 
 .lede {
