@@ -3,6 +3,8 @@ import type { Lang } from "../i18n";
 
 const DRAFT_KEY = "mawards-2026-ballot-draft";
 const SUBMITTED_KEY = "mawards-2026-submitted-voters";
+const LOG_KEY = "mawards-2026-ballot-log";
+const COOKIE = "mawards2026_voted";
 
 export type ShoutoutDraft = { personId: string; note: string };
 
@@ -12,6 +14,15 @@ export type BallotDraft = {
   shoutouts: ShoutoutDraft[];
   lang: Lang;
   savedAt: string;
+};
+
+export type BallotLogEntry = {
+  submittedAt: string;
+  voterId: string;
+  lang: string;
+  votes: Record<string, string>;
+  shoutouts: ShoutoutDraft[];
+  csvRow: string;
 };
 
 function emptyVotes(): Record<string, string> {
@@ -58,24 +69,117 @@ export function clearDraft(): void {
 }
 
 export function hasSubmitted(voterId: string): boolean {
+  if (!voterId) return false;
   return listSubmitted().includes(voterId);
 }
 
+/** Lock this voter immediately so a second submit needs the revote password. */
 export function markSubmitted(voterId: string): void {
   const set = new Set(listSubmitted());
   set.add(voterId);
-  localStorage.setItem(SUBMITTED_KEY, JSON.stringify([...set]));
+  const list = [...set];
+  localStorage.setItem(SUBMITTED_KEY, JSON.stringify(list));
+  // Mirror into a cookie so a casual localStorage clear still blocks re-votes.
+  document.cookie = `${COOKIE}=${encodeURIComponent(list.join(","))};path=/;max-age=${60 * 60 * 24 * 60};SameSite=Lax`;
 }
 
 function listSubmitted(): string[] {
+  const fromLs = readIdList(localStorage.getItem(SUBMITTED_KEY));
+  const fromCookie = readIdList(cookieValue(COOKIE));
+  return [...new Set([...fromLs, ...fromCookie])];
+}
+
+function readIdList(raw: string | null): string[] {
+  if (!raw) return [];
   try {
-    const raw = localStorage.getItem(SUBMITTED_KEY);
+    if (raw.startsWith("[")) {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed)
+        ? parsed.filter((id): id is string => typeof id === "string")
+        : [];
+    }
+    return raw
+      .split(",")
+      .map((s) => decodeURIComponent(s.trim()))
+      .filter(Boolean);
+  } catch {
+    return raw
+      .split(",")
+      .map((s) => {
+        try {
+          return decodeURIComponent(s.trim());
+        } catch {
+          return s.trim();
+        }
+      })
+      .filter(Boolean);
+  }
+}
+
+function cookieValue(name: string): string | null {
+  const match = document.cookie
+    .split(";")
+    .map((c) => c.trim())
+    .find((c) => c.startsWith(`${name}=`));
+  return match ? match.slice(name.length + 1) : null;
+}
+
+export function buildCsvRow(input: {
+  submittedAt: string;
+  voterId: string;
+  lang: string;
+  votes: Record<string, string>;
+  shoutouts: ShoutoutDraft[];
+}): string {
+  const shoutouts = input.shoutouts
+    .slice(0, 3)
+    .map((s) => `${s.personId}:${s.note}`)
+    .join(" | ");
+  return [
+    input.submittedAt,
+    input.voterId,
+    input.lang,
+    ...CATEGORIES.map((c) => input.votes[c.id] ?? ""),
+    shoutouts,
+  ]
+    .map((v) => {
+      const s = String(v);
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    })
+    .join(",");
+}
+
+export function appendBallotLog(entry: BallotLogEntry): void {
+  const list = loadBallotLog();
+  list.push(entry);
+  localStorage.setItem(LOG_KEY, JSON.stringify(list));
+}
+
+export function loadBallotLog(): BallotLogEntry[] {
+  try {
+    const raw = localStorage.getItem(LOG_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed)
-      ? parsed.filter((id): id is string => typeof id === "string")
-      : [];
+    return Array.isArray(parsed) ? (parsed as BallotLogEntry[]) : [];
   } catch {
     return [];
   }
+}
+
+export function downloadCsvRow(csvRow: string, voterId: string): void {
+  const header = [
+    "submittedAt",
+    "voterId",
+    "lang",
+    ...CATEGORIES.map((c) => c.id),
+    "shoutouts",
+  ].join(",");
+  const blob = new Blob([[header, csvRow].join("\n")], {
+    type: "text/csv;charset=utf-8",
+  });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `mawards-2026-${voterId}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
 }

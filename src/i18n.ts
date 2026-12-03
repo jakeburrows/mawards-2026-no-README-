@@ -77,21 +77,29 @@ const copy = {
     jp: "自分への投票はできません。別の人を選んでください。",
   },
   alreadyVoted: {
-    en: "This person already submitted on this device. Use the revote password to submit again.",
-    jp: "この方はすでにこの端末から投票済みです。再投票パスワードで再送信できます。",
+    en: "This person already voted on this device. Enter the revote password to submit again.",
+    jp: "この方はすでにこの端末から投票済みです。再投票するには再投票パスワードを入力してください。",
   },
   revotePasswordTitle: {
     en: "Revote password",
     jp: "再投票パスワード",
   },
   revotePasswordHint: {
-    en: "Only needed if you already voted and need to submit again.",
-    jp: "すでに投票済みで再送信が必要な場合のみ入力してください。",
+    en: "Required to submit again for someone who already voted on this device.",
+    jp: "この端末ですでに投票した人の再送信には必須です。",
   },
   successTitle: { en: "Ballot locked in", jp: "投票完了！" },
   successBody: {
-    en: "Thanks — your votes are in. See you at the reveal.",
-    jp: "ありがとうございました。結果発表でお会いしましょう。",
+    en: "Thanks — your votes are saved. A CSV copy was downloaded on this device.",
+    jp: "ありがとうございました。投票は保存され、この端末にCSVがダウンロードされました。",
+  },
+  successEmailOk: {
+    en: "If this was the first ballot ever, check jake.burrows@meltwater.com for a FormSubmit “Activate” email and click it — then future ballots will email through.",
+    jp: "初めての送信の場合は jake.burrows@meltwater.com に FormSubmit の「Activate」メールが届いているので、リンクを開いて有効化してください。以降の投票メールが届くようになります。",
+  },
+  successEmailWarn: {
+    en: "Email may not have arrived (FormSubmit is often slow). Use the downloaded CSV / admin.html to collect results.",
+    jp: "メールが届いていない可能性があります（FormSubmitは遅延しやすいです）。ダウンロードされたCSVか admin.html で集計してください。",
   },
   errorGeneric: {
     en: "Something went wrong. Try again in a moment.",

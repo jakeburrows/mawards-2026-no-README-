@@ -61,6 +61,8 @@ export default function App() {
   );
   const [submitError, setSubmitError] = useState("");
   const [draftNotice, setDraftNotice] = useState("");
+  const [submitNote, setSubmitNote] = useState("");
+  const [emailQueued, setEmailQueued] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [open, setOpen] = useState(isVotingOpen());
 
@@ -85,13 +87,19 @@ export default function App() {
   );
 
   const alreadyVoted = Boolean(voterId) && hasSubmitted(voterId);
+  const revoteOk = revotePassword.trim() === REVOTE_PASSWORD;
+  const submitLocked = alreadyVoted && !revoteOk;
 
   function unlock(e: React.FormEvent) {
     e.preventDefault();
     const entered = password.trim();
-    if (entered === DEFAULT_VOTE_PASSWORD || entered === REVOTE_PASSWORD) {
+    if (entered === DEFAULT_VOTE_PASSWORD) {
       setGateError("");
-      if (entered === REVOTE_PASSWORD) setRevotePassword(REVOTE_PASSWORD);
+      setRevotePassword("");
+      setPhase("ballot");
+    } else if (entered === REVOTE_PASSWORD) {
+      setGateError("");
+      setRevotePassword(REVOTE_PASSWORD);
       setPhase("ballot");
     } else {
       setGateError(t("badPassword", lang));
@@ -128,22 +136,26 @@ export default function App() {
       }
     }
 
-    if (hasSubmitted(voterId) && revotePassword.trim() !== REVOTE_PASSWORD) {
+    if (hasSubmitted(voterId) && !revoteOk) {
       setSubmitError(t("alreadyVoted", lang));
       return;
     }
 
     setSubmitting(true);
     setSubmitError("");
+    // Lock this voter immediately so a second click/refresh cannot re-submit
+    // without the revote password — even if the email gateway is slow.
+    markSubmitted(voterId);
     try {
-      await submitBallot({
+      const result = await submitBallot({
         voterId,
         votes,
         shoutouts: shoutouts.filter((s) => s.personId),
         lang,
       });
-      markSubmitted(voterId);
       clearDraft();
+      setEmailQueued(result.emailQueued);
+      setSubmitNote(result.emailNote ?? "");
       setPhase("done");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "";
@@ -232,6 +244,10 @@ export default function App() {
           </p>
           <h1>{t("successTitle", lang)}</h1>
           <p className="lede">{t("successBody", lang)}</p>
+          <p className="lede">
+            {emailQueued ? t("successEmailOk", lang) : t("successEmailWarn", lang)}
+          </p>
+          {submitNote ? <p className="hint">{submitNote}</p> : null}
         </main>
       ) : (
         <main className="ballot">
@@ -292,9 +308,13 @@ export default function App() {
                         setSubmitError("");
                       }}
                       placeholder={t("passwordPlaceholder", lang)}
+                      required={submitLocked}
                     />
                     <span className="hint">{t("revotePasswordHint", lang)}</span>
                   </label>
+                ) : null}
+                {submitLocked ? (
+                  <p className="error">{t("alreadyVoted", lang)}</p>
                 ) : null}
               </section>
 
@@ -425,7 +445,11 @@ export default function App() {
                   >
                     {t("saveDraft", lang)}
                   </button>
-                  <button type="submit" className="cta" disabled={submitting}>
+                  <button
+                    type="submit"
+                    className="cta"
+                    disabled={submitting || submitLocked}
+                  >
                     {submitting ? t("submitting", lang) : t("submit", lang)}
                   </button>
                 </div>
