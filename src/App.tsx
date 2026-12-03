@@ -4,6 +4,7 @@ import { DEFAULT_VOTE_PASSWORD, isVotingOpen, VOTING_CLOSES_AT } from "./data/co
 import { PEOPLE, peopleForCategory } from "./data/people";
 import { PersonSelect } from "./components/PersonSelect";
 import { PhotoSlideshow } from "./components/PhotoSlideshow";
+import { photoChunk } from "./data/photos";
 import { submitBallot } from "./lib/submitBallot";
 import { t, type Lang } from "./i18n";
 import "./App.css";
@@ -12,44 +13,11 @@ type Shoutout = { personId: string; note: string };
 
 type Phase = "gate" | "ballot" | "done";
 
-const BASE = import.meta.env.BASE_URL;
-
-/** Confirmed 2026 photos only (MarkeZine Day Autumn 2026 + 2026 brand campaign). */
-const PHOTO = {
-  hall: `${BASE}photos/mz-2026-hall.jpg`,
-  foyer: `${BASE}photos/mz-2026-foyer.jpg`,
-  crowd: `${BASE}photos/mz-2026-crowd.jpg`,
-  queue: `${BASE}photos/mz-2026-queue.jpg`,
-  timesSquare: `${BASE}photos/mw-2026-times-square.jpg`,
-  nasdaq: `${BASE}photos/mw-2026-nasdaq.jpg`,
-} as const;
-
-const HERO_SLIDES = [
-  PHOTO.timesSquare,
-  PHOTO.hall,
-  PHOTO.foyer,
-  PHOTO.crowd,
-] as const;
-
-const LEFT_RAIL_SLOTS = [
-  [PHOTO.foyer, PHOTO.crowd, PHOTO.timesSquare],
-  [PHOTO.queue, PHOTO.hall, PHOTO.nasdaq],
-  [PHOTO.hall, PHOTO.timesSquare, PHOTO.foyer],
-] as const;
-
-const RIGHT_RAIL_SLOTS = [
-  [PHOTO.crowd, PHOTO.foyer, PHOTO.queue],
-  [PHOTO.nasdaq, PHOTO.timesSquare, PHOTO.hall],
-  [PHOTO.timesSquare, PHOTO.crowd, PHOTO.foyer],
-] as const;
-
-const SIDEBAR_PHOTOS = [
-  PHOTO.foyer,
-  PHOTO.hall,
-  PHOTO.crowd,
-  PHOTO.queue,
-  PHOTO.timesSquare,
-] as const;
+/** Login hero cycles a wide Japan set; ballot rails get interleaved chunks. */
+const HERO_SLIDES = photoChunk(0, 18);
+const LEFT_RAIL_SLOTS = [0, 1, 2].map((i) => photoChunk(i * 3, 16));
+const RIGHT_RAIL_SLOTS = [0, 1, 2].map((i) => photoChunk(i * 3 + 27, 16));
+const MOBILE_STRIP = photoChunk(9, 12);
 
 function initialVotes(): Record<string, string> {
   return Object.fromEntries(CATEGORIES.map((c) => [c.id, ""]));
@@ -206,7 +174,7 @@ export default function App() {
                 className="hero-slideshow"
                 imgClassName="hero-photo"
               />
-              <p className="hero-photo-caption">2026</p>
+              <p className="hero-photo-caption">Tokyo</p>
             </div>
           </div>
         </main>
@@ -243,8 +211,14 @@ export default function App() {
             </div>
 
             <div className="ballot-strip" aria-hidden="true">
-              {SIDEBAR_PHOTOS.map((src) => (
-                <img key={src} src={src} alt="" />
+              {MOBILE_STRIP.map((_, i) => (
+                <PhotoSlideshow
+                  key={`strip-${i}`}
+                  photos={photoChunk(i * 5, 10)}
+                  intervalMs={4000 + i * 400}
+                  className="strip-slideshow"
+                  imgClassName="strip-photo"
+                />
               ))}
             </div>
 
@@ -269,21 +243,12 @@ export default function App() {
                 </label>
               </section>
 
-              {CATEGORIES.map((cat, idx) => (
+              {CATEGORIES.map((cat) => (
                 <section
                   key={cat.id}
                   className={`category tone-${cat.tone}`}
                   id={cat.id}
                 >
-                  <div
-                    className="cat-side-photo"
-                    style={
-                      {
-                        "--side-photo": `url(${SIDEBAR_PHOTOS[idx % SIDEBAR_PHOTOS.length]})`,
-                      } as React.CSSProperties
-                    }
-                    aria-hidden="true"
-                  />
                   <div className="cat-body">
                     <div className="cat-head">
                       <p className="cat-tone">
