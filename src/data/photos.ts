@@ -31,7 +31,7 @@ const FILES: { name: string; landscape: boolean }[] = [
   { name: "mz-aut26-07.jpg", landscape: true },
   { name: "mz-aut26-09.jpg", landscape: true },
   { name: "mz-aut26-11.jpg", landscape: true },
-  { name: "mz-aut26-13.jpg", landscape: true },
+  { name: "mz-aut26-13.jpg", landscape: false },
   { name: "mz-aut26-15.jpg", landscape: true },
   { name: "mz-aut26-17.jpg", landscape: true },
   { name: "mz-aut26-19.jpg", landscape: true },
@@ -43,11 +43,11 @@ const FILES: { name: string; landscape: boolean }[] = [
   { name: "tk-hw26-office-group.jpg", landscape: true },
   { name: "tk-hw26-costume-group-a.jpg", landscape: true },
   { name: "tk-hw26-costume-group-b.jpg", landscape: true },
-  { name: "tk-hw26-costume-group-c.jpg", landscape: true },
-  { name: "tk-hw26-costume-group-d.jpg", landscape: true },
-  { name: "tk-hw26-apron-hall.jpg", landscape: true },
-  { name: "tk-hw26-monsters-a.jpg", landscape: true },
-  { name: "tk-hw26-monsters-b.jpg", landscape: true },
+  { name: "tk-hw26-costume-group-c.jpg", landscape: false },
+  { name: "tk-hw26-costume-group-d.jpg", landscape: false },
+  { name: "tk-hw26-apron-hall.jpg", landscape: false },
+  { name: "tk-hw26-monsters-a.jpg", landscape: false },
+  { name: "tk-hw26-monsters-b.jpg", landscape: false },
 ];
 
 export const JAPAN_PHOTO_META: JapanPhoto[] = FILES.map(({ name, landscape }) => ({

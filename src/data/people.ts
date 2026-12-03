@@ -500,13 +500,14 @@ export const PEOPLE: Person[] = [
   },
 ];
 
+/** Alphabetical (case-insensitive) department filter order */
 export const DEPARTMENT_ORDER = [
   "BDR",
   "CA (MM/SMB Sales)",
-  "CS",
   "Central Functions",
   "Client Insights",
   "Collections",
+  "CS",
   "ECS",
   "Enterprise Sales",
   "Implementation",
