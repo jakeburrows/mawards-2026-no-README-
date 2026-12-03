@@ -16,6 +16,12 @@ type Props = {
   id?: string;
 };
 
+function optionLabel(p: Person, lang: Lang): string {
+  const base = `${p.name} — ${p.title}`;
+  if (!p.alumniNotes?.length) return base;
+  return `🏆 ${base} · ${t("pastWinnerTag", lang)}`;
+}
+
 export function PersonSelect({
   lang,
   value,
@@ -74,14 +80,14 @@ export function PersonSelect({
           <option value="">{t("selectNominee", lang)}</option>
           {people.map((p) => (
             <option key={p.id} value={p.id}>
-              {p.name} — {p.title}
+              {optionLabel(p, lang)}
             </option>
           ))}
         </select>
       </label>
       {selected?.alumniNotes?.length ? (
         <p className="alumni-note">
-          {t("alumni", lang)}: {selected.alumniNotes.join(" · ")}
+          🏆 {t("alumni", lang)}: {selected.alumniNotes.join(" · ")}
         </p>
       ) : null}
     </div>

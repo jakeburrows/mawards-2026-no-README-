@@ -34,6 +34,7 @@ const copy = {
   department: { en: "Department", jp: "部署" },
   allDepts: { en: "All departments", jp: "全部署" },
   alumni: { en: "Past winner", jp: "過去の受賞" },
+  pastWinnerTag: { en: "past winner", jp: "過去の受賞者" },
   rookieOnly: {
     en: "2026 rookies only",
     jp: "2026年入社ルーキーのみ",

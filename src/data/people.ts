@@ -60,64 +60,223 @@ export const PEOPLE: Person[] = [
     isRookie: false,
   },
 
-  // Enterprise Growth AE
+  // Enterprise Sales (Growth + NNL)
   {
     id: "masanori-uehara",
     name: "Masanori Uehara",
     title: "Sr Enterprise Account Manager II",
-    department: "Enterprise Growth AE",
+    department: "Enterprise Sales",
     isRookie: false,
   },
   {
     id: "momo-miyazaki",
     name: "Momo Miyazaki",
     title: "Sr Enterprise Account Manager",
-    department: "Enterprise Growth AE",
+    department: "Enterprise Sales",
     isRookie: false,
   },
   {
     id: "hiroyoshi-nakagawa",
     name: "Hiroyoshi Nakagawa",
     title: "Enterprise Account Manager",
-    department: "Enterprise Growth AE",
+    department: "Enterprise Sales",
     isRookie: false,
   },
   {
     id: "reona-tanaka",
     name: "Reona Tanaka",
     title: "Enterprise Account Manager",
-    department: "Enterprise Growth AE",
+    department: "Enterprise Sales",
     isRookie: false,
   },
   {
     id: "jieun-oh",
     name: "Jieun Oh",
     title: "Jr Enterprise Account Manager",
-    department: "Enterprise Growth AE",
+    department: "Enterprise Sales",
     isRookie: false,
   },
   {
     id: "hideki-takayama",
     name: "Hideki Takayama",
     title: "Enterprise Account Manager",
-    department: "Enterprise Growth AE",
+    department: "Enterprise Sales",
     isRookie: true,
   },
-
-  // NNL AE
   {
     id: "iyo-yamasaki",
     name: "Iyo Yamasaki",
     title: "Sr Enterprise New Logo Representative",
-    department: "NNL AE",
+    department: "Enterprise Sales",
     isRookie: false,
   },
   {
     id: "ryo-takahashi",
     name: "Ryo Takahashi",
     title: "Sr Enterprise New Logo Representative",
-    department: "NNL AE",
+    department: "Enterprise Sales",
     isRookie: false,
+  },
+
+  // CA (MM/SMB Sales)
+  {
+    id: "yuji-sasaki",
+    name: "Yuji Sasaki",
+    title: "Sales Consultant",
+    department: "CA (MM/SMB Sales)",
+    isRookie: false,
+  },
+  {
+    id: "ayumi-mantoku",
+    name: "Ayumi Mantoku",
+    title: "SMB Account Executive",
+    department: "CA (MM/SMB Sales)",
+    isRookie: false,
+  },
+  {
+    id: "gabriel-galvano",
+    name: "Gabriel Pradipta David Galvano",
+    title: "Sales Consultant",
+    department: "CA (MM/SMB Sales)",
+    isRookie: false,
+  },
+  {
+    id: "younkyung-jeon",
+    name: "Younkyung Jeon",
+    title: "Sales Consultant",
+    department: "CA (MM/SMB Sales)",
+    isRookie: false,
+  },
+  {
+    id: "norihide-kaseda",
+    name: "Norihide Kaseda",
+    title: "Sales Consultant",
+    department: "CA (MM/SMB Sales)",
+    isRookie: true,
+  },
+
+  // CS (CSE Platinum + CSE Scaled + CSS)
+  {
+    id: "yuki-hirajo",
+    name: "Yuki Hirajo",
+    title: "Sr Enterprise Client Success Executive",
+    department: "CS",
+    isRookie: false,
+  },
+  {
+    id: "nanami-hase",
+    name: "Nanami Hase",
+    title: "Sr Enterprise Client Success Executive",
+    department: "CS",
+    isRookie: false,
+  },
+  {
+    id: "shoko-enomoto",
+    name: "Shoko Enomoto",
+    title: "Enterprise Client Success Executive II",
+    department: "CS",
+    isRookie: false,
+    alumniNotes: ["Client Success Award"],
+  },
+  {
+    id: "enika-liu",
+    name: "Enika Liu",
+    title: "Enterprise Client Success Executive II",
+    department: "CS",
+    isRookie: true,
+  },
+  {
+    id: "miki-hamakawa",
+    name: "Miki Hamakawa",
+    title: "Enterprise Client Success Executive",
+    department: "CS",
+    isRookie: false,
+  },
+  {
+    id: "kozue-irei",
+    name: "Kozue Irei",
+    title: "Enterprise Client Success Executive",
+    department: "CS",
+    isRookie: false,
+  },
+  {
+    id: "shizuku-takayama",
+    name: "Shizuku Takayama",
+    title: "Enterprise Client Success Executive",
+    department: "CS",
+    isRookie: false,
+    alumniNotes: ["Rookie of the Year"],
+  },
+  {
+    id: "chihiro-saito",
+    name: "Chihiro Saito",
+    title: "Enterprise Client Success Executive",
+    department: "CS",
+    isRookie: false,
+    alumniNotes: ["Culture Captain"],
+  },
+  {
+    id: "mao-matsumoto",
+    name: "Mao Matsumoto",
+    title: "Enterprise Client Success Executive",
+    department: "CS",
+    isRookie: false,
+  },
+  {
+    id: "noriko-ohkita",
+    name: "Noriko Ohkita",
+    title: "Sr Client Services Analyst - Level 3",
+    department: "CS",
+    isRookie: false,
+  },
+  {
+    id: "soya-kanemaru",
+    name: "Soya Kanemaru",
+    title: "Sr Client Services Analyst - Level 3",
+    department: "CS",
+    isRookie: false,
+  },
+  {
+    id: "tamaki-yoshikiyo",
+    name: "Tamaki Yoshikiyo",
+    title: "Premium Support Programs Manager",
+    department: "CS",
+    isRookie: false,
+  },
+  {
+    id: "sakiko-murakami",
+    name: "Sakiko Murakami",
+    title: "Client Success Specialist",
+    department: "CS",
+    isRookie: false,
+  },
+  {
+    id: "shion-kuriyama",
+    name: "Shion Kuriyama",
+    title: "Client Success Specialist",
+    department: "CS",
+    isRookie: true,
+  },
+  {
+    id: "sakurako-iwamoto",
+    name: "Sakurako Iwamoto",
+    title: "Client Success Specialist",
+    department: "CS",
+    isRookie: true,
+  },
+  {
+    id: "valentina-hanada",
+    name: "Valentina Hanada",
+    title: "Client Success Specialist",
+    department: "CS",
+    isRookie: true,
+  },
+  {
+    id: "sihoon-kim",
+    name: "Si Hoon Kim",
+    title: "Client Success Specialist",
+    department: "CS",
+    isRookie: true,
   },
 
   // ECS
@@ -137,81 +296,11 @@ export const PEOPLE: Person[] = [
     isRookie: false,
   },
 
-  // CSE Platinum
-  {
-    id: "yuki-hirajo",
-    name: "Yuki Hirajo",
-    title: "Sr Enterprise Client Success Executive",
-    department: "CSE Platinum",
-    isRookie: false,
-  },
-  {
-    id: "nanami-hase",
-    name: "Nanami Hase",
-    title: "Sr Enterprise Client Success Executive",
-    department: "CSE Platinum",
-    isRookie: false,
-  },
-  {
-    id: "shoko-enomoto",
-    name: "Shoko Enomoto",
-    title: "Enterprise Client Success Executive II",
-    department: "CSE Platinum",
-    isRookie: false,
-    alumniNotes: ["Client Success Award"],
-  },
-  {
-    id: "enika-liu",
-    name: "Enika Liu",
-    title: "Enterprise Client Success Executive II",
-    department: "CSE Platinum",
-    isRookie: true,
-  },
-  {
-    id: "miki-hamakawa",
-    name: "Miki Hamakawa",
-    title: "Enterprise Client Success Executive",
-    department: "CSE Platinum",
-    isRookie: false,
-  },
-
-  // CSE Scaled
-  {
-    id: "kozue-irei",
-    name: "Kozue Irei",
-    title: "Enterprise Client Success Executive",
-    department: "CSE Scaled",
-    isRookie: false,
-  },
-  {
-    id: "shizuku-takayama",
-    name: "Shizuku Takayama",
-    title: "Enterprise Client Success Executive",
-    department: "CSE Scaled",
-    isRookie: false,
-    alumniNotes: ["Rookie of the Year"],
-  },
-  {
-    id: "chihiro-saito",
-    name: "Chihiro Saito",
-    title: "Enterprise Client Success Executive",
-    department: "CSE Scaled",
-    isRookie: false,
-    alumniNotes: ["Culture Captain"],
-  },
-  {
-    id: "mao-matsumoto",
-    name: "Mao Matsumoto",
-    title: "Enterprise Client Success Executive",
-    department: "CSE Scaled",
-    isRookie: false,
-  },
-
   // BDR
   {
     id: "miu-kawarasaki",
     name: "Miu Kawarasaki",
-    title: "Sr Business Development Representative I",
+    title: "Sr Business Development Representative",
     department: "BDR",
     isRookie: false,
     alumniNotes: ["Super Hero Sidekick"],
@@ -231,10 +320,17 @@ export const PEOPLE: Person[] = [
     isRookie: true,
   },
 
-  // Renewals
+  // Renewals (Enterprise + SMB)
   {
     id: "suzu-murasato",
     name: "Suzu Murasato",
+    title: "Renewal Manager II",
+    department: "Renewals",
+    isRookie: false,
+  },
+  {
+    id: "ibuki-shima",
+    name: "Ibuki Shima",
     title: "Renewal Manager II",
     department: "Renewals",
     isRookie: false,
@@ -246,64 +342,6 @@ export const PEOPLE: Person[] = [
     name: "Anzu Kobayashi",
     title: "Managed Services Associate",
     department: "Managed Service",
-    isRookie: true,
-  },
-
-  // CSS
-  {
-    id: "noriko-ohkita",
-    name: "Noriko Ohkita",
-    title: "Sr Client Services Analyst - Level 3",
-    department: "CSS",
-    isRookie: false,
-  },
-  {
-    id: "soya-kanemaru",
-    name: "Soya Kanemaru",
-    title: "Sr Client Services Analyst - Level 3",
-    department: "CSS",
-    isRookie: false,
-  },
-  {
-    id: "tamaki-yoshikiyo",
-    name: "Tamaki Yoshikiyo",
-    title: "Premium Support Programs Manager",
-    department: "CSS",
-    isRookie: false,
-  },
-  {
-    id: "sakiko-murakami",
-    name: "Sakiko Murakami",
-    title: "Client Success Specialist",
-    department: "CSS",
-    isRookie: false,
-  },
-  {
-    id: "shion-kuriyama",
-    name: "Shion Kuriyama",
-    title: "Client Success Specialist",
-    department: "CSS",
-    isRookie: true,
-  },
-  {
-    id: "sakurako-iwamoto",
-    name: "Sakurako Iwamoto",
-    title: "Client Success Specialist",
-    department: "CSS",
-    isRookie: true,
-  },
-  {
-    id: "valentina-hanada",
-    name: "Valentina Hanada",
-    title: "Client Success Specialist",
-    department: "CSS",
-    isRookie: true,
-  },
-  {
-    id: "sihoon-kim",
-    name: "Si Hoon Kim",
-    title: "Client Success Specialist",
-    department: "CSS",
     isRookie: true,
   },
 
@@ -378,58 +416,12 @@ export const PEOPLE: Person[] = [
     isRookie: true,
   },
 
-  // SMB Renewals
-  {
-    id: "ibuki-shima",
-    name: "Ibuki Shima",
-    title: "Renewal Manager II",
-    department: "SMB Renewals",
-    isRookie: false,
-  },
-
   // Product Support
   {
     id: "yuki-yamaguchi",
     name: "Yuki Yamaguchi",
     title: "Product Support Expert",
     department: "Product Support",
-    isRookie: true,
-  },
-
-  // Client Acquisition
-  {
-    id: "yuji-sasaki",
-    name: "Yuji Sasaki",
-    title: "Sales Consultant",
-    department: "Client Acquisition",
-    isRookie: false,
-  },
-  {
-    id: "ayumi-mantoku",
-    name: "Ayumi Mantoku",
-    title: "SMB Account Executive",
-    department: "Client Acquisition",
-    isRookie: false,
-  },
-  {
-    id: "gabriel-galvano",
-    name: "Gabriel Pradipta David Galvano",
-    title: "Sales Consultant",
-    department: "Client Acquisition",
-    isRookie: false,
-  },
-  {
-    id: "younkyung-jeon",
-    name: "Younkyung Jeon",
-    title: "Sales Consultant",
-    department: "Client Acquisition",
-    isRookie: false,
-  },
-  {
-    id: "norihide-kaseda",
-    name: "Norihide Kaseda",
-    title: "Sales Consultant",
-    department: "Client Acquisition",
     isRookie: true,
   },
 
@@ -504,22 +496,18 @@ export const PEOPLE: Person[] = [
 
 export const DEPARTMENT_ORDER = [
   "Management",
-  "Enterprise Growth AE",
-  "NNL AE",
+  "Enterprise Sales",
+  "CA (MM/SMB Sales)",
+  "CS",
   "ECS",
-  "CSE Platinum",
-  "CSE Scaled",
   "BDR",
   "Renewals",
   "Managed Service",
-  "CSS",
   "Solutions",
   "Implementation",
   "Admin",
   "SMB Client Success",
-  "SMB Renewals",
   "Product Support",
-  "Client Acquisition",
   "Client Insights",
   "Deal Desk",
   "Marketing",
@@ -543,4 +531,17 @@ export function peopleForCategory(rookiesOnly?: boolean): Person[] {
 
 export function personById(id: string): Person | undefined {
   return PEOPLE.find((p) => p.id === id);
+}
+
+/** Departments with only one nominee — useful for reassignment. */
+export function singletonDepartments(): { department: string; person: Person }[] {
+  const counts = new Map<string, Person[]>();
+  for (const p of PEOPLE) {
+    const list = counts.get(p.department) ?? [];
+    list.push(p);
+    counts.set(p.department, list);
+  }
+  return [...counts.entries()]
+    .filter(([, list]) => list.length === 1)
+    .map(([department, list]) => ({ department, person: list[0]! }));
 }

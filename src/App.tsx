@@ -11,6 +11,18 @@ type Shoutout = { personId: string; note: string };
 
 type Phase = "gate" | "ballot" | "done";
 
+const BASE = import.meta.env.BASE_URL;
+const PHOTO = {
+  hero: `${BASE}photos/tokyo-hero.jpg`,
+  cool: `${BASE}photos/tokyo-cool.jpg`,
+  collage: `${BASE}photos/tokyo-collage.jpg`,
+  snow: `${BASE}photos/side-snow.jpg`,
+  party: `${BASE}photos/side-party.jpg`,
+  fuji: `${BASE}photos/side-fuji.jpg`,
+} as const;
+
+const SIDEBAR_PHOTOS = [PHOTO.snow, PHOTO.party, PHOTO.fuji, PHOTO.cool, PHOTO.collage] as const;
+
 function initialVotes(): Record<string, string> {
   return Object.fromEntries(CATEGORIES.map((c) => [c.id, ""]));
 }
@@ -160,9 +172,15 @@ export default function App() {
             </form>
           </div>
           <div className="hero-plane" aria-hidden="true">
-            <div className="polaroid">
-              <div className="polaroid-photo" />
-              <p>Tokyo ’26</p>
+            <div className="hero-photo-frame">
+              <img
+                className="hero-photo"
+                src={PHOTO.hero}
+                alt=""
+                width={1600}
+                height={900}
+              />
+              <p className="hero-photo-caption">Tokyo office</p>
             </div>
           </div>
         </main>
@@ -176,150 +194,180 @@ export default function App() {
         </main>
       ) : (
         <main className="ballot">
-          <div className="ballot-intro">
-            <p className="brand compact">
-              {t("brand", lang)} <span>{t("year", lang)}</span>
-            </p>
-            <p className="progress">
-              {t("progress", lang)}: {filled}/{CATEGORIES.length}
-            </p>
-          </div>
+          <aside className="ballot-rail left" aria-hidden="true">
+            <img src={PHOTO.cool} alt="" />
+            <img src={PHOTO.snow} alt="" />
+            <img src={PHOTO.party} alt="" />
+          </aside>
+          <aside className="ballot-rail right" aria-hidden="true">
+            <img src={PHOTO.collage} alt="" />
+            <img src={PHOTO.fuji} alt="" />
+            <img src={PHOTO.hero} alt="" />
+          </aside>
 
-          <form onSubmit={submit}>
-            <section className="voter-block">
-              <h2>{t("whoYou", lang)}</h2>
-              <p className="hint">{t("whoYouHint", lang)}</p>
-              <label className="field-label">
-                <span>{t("yourName", lang)}</span>
-                <select
-                  value={voterId}
-                  onChange={(e) => setVoterId(e.target.value)}
-                  required
-                >
-                  <option value="">{t("selectPerson", lang)}</option>
-                  {peopleForCategory().map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name} — {p.department}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </section>
+          <div className="ballot-core">
+            <div className="ballot-intro">
+              <p className="brand compact">
+                {t("brand", lang)} <span>{t("year", lang)}</span>
+              </p>
+              <p className="progress">
+                {t("progress", lang)}: {filled}/{CATEGORIES.length}
+              </p>
+            </div>
 
-            {CATEGORIES.map((cat) => (
-              <section
-                key={cat.id}
-                className={`category tone-${cat.tone}`}
-                id={cat.id}
-              >
-                <div className="cat-head">
-                  <p className="cat-tone">
-                    {cat.tone === "fun" ? t("fun", lang) : t("culture", lang)}
-                  </p>
-                  <h2>{lang === "jp" ? cat.jp : cat.en}</h2>
-                  <p className="cat-desc">
-                    {lang === "jp" ? cat.descriptionJp : cat.descriptionEn}
-                  </p>
-                  {cat.rookiesOnly ? (
-                    <p className="rookie-flag">{t("rookieOnly", lang)}</p>
-                  ) : null}
-                </div>
-                <PersonSelect
-                  lang={lang}
-                  value={votes[cat.id]}
-                  onChange={(id) => setVote(cat.id, id)}
-                  excludeId={voterId || undefined}
-                  rookiesOnly={cat.rookiesOnly}
-                />
+            <div className="ballot-strip" aria-hidden="true">
+              {SIDEBAR_PHOTOS.map((src) => (
+                <img key={src} src={src} alt="" />
+              ))}
+            </div>
+
+            <form onSubmit={submit}>
+              <section className="voter-block">
+                <h2>{t("whoYou", lang)}</h2>
+                <p className="hint">{t("whoYouHint", lang)}</p>
+                <label className="field-label">
+                  <span>{t("yourName", lang)}</span>
+                  <select
+                    value={voterId}
+                    onChange={(e) => setVoterId(e.target.value)}
+                    required
+                  >
+                    <option value="">{t("selectPerson", lang)}</option>
+                    {peopleForCategory().map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name} — {p.department}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               </section>
-            ))}
 
-            <section className="shoutouts">
-              <h2>{t("shoutoutsTitle", lang)}</h2>
-              <p className="hint">{t("shoutoutsHint", lang)}</p>
-              {shoutouts.map((s, idx) => (
-                <div className="shoutout-row" key={idx}>
-                  <label className="field-label">
-                    <span>{t("shoutoutPerson", lang)}</span>
-                    <select
-                      value={s.personId}
-                      onChange={(e) => {
-                        const next = [...shoutouts];
-                        next[idx] = { ...next[idx], personId: e.target.value };
-                        setShoutouts(next);
-                      }}
-                    >
-                      <option value="">{t("selectNominee", lang)}</option>
-                      {PEOPLE.filter((p) => p.id !== voterId).map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="field-label grow">
-                    <span>{t("shoutoutNote", lang)}</span>
-                    <input
-                      type="text"
-                      maxLength={280}
-                      placeholder={t("shoutoutNotePh", lang)}
-                      value={s.note}
-                      onChange={(e) => {
-                        const next = [...shoutouts];
-                        next[idx] = { ...next[idx], note: e.target.value };
-                        setShoutouts(next);
-                      }}
+              {CATEGORIES.map((cat, idx) => (
+                <section
+                  key={cat.id}
+                  className={`category tone-${cat.tone}`}
+                  id={cat.id}
+                >
+                  <div
+                    className="cat-side-photo"
+                    style={
+                      {
+                        "--side-photo": `url(${SIDEBAR_PHOTOS[idx % SIDEBAR_PHOTOS.length]})`,
+                      } as React.CSSProperties
+                    }
+                    aria-hidden="true"
+                  />
+                  <div className="cat-body">
+                    <div className="cat-head">
+                      <p className="cat-tone">
+                        {cat.tone === "fun" ? t("fun", lang) : t("culture", lang)}
+                      </p>
+                      <h2>{lang === "jp" ? cat.jp : cat.en}</h2>
+                      <p className="cat-desc">
+                        {lang === "jp" ? cat.descriptionJp : cat.descriptionEn}
+                      </p>
+                      {cat.rookiesOnly ? (
+                        <p className="rookie-flag">{t("rookieOnly", lang)}</p>
+                      ) : null}
+                    </div>
+                    <PersonSelect
+                      lang={lang}
+                      value={votes[cat.id]}
+                      onChange={(id) => setVote(cat.id, id)}
+                      excludeId={voterId || undefined}
+                      rookiesOnly={cat.rookiesOnly}
                     />
-                  </label>
-                  <div className="chip-row" aria-label={t("chips", lang)}>
-                    {chips.map((chip) => (
-                      <button
-                        key={chip}
-                        type="button"
-                        className="chip"
-                        onClick={() => {
+                  </div>
+                </section>
+              ))}
+
+              <section className="shoutouts">
+                <h2>{t("shoutoutsTitle", lang)}</h2>
+                <p className="hint">{t("shoutoutsHint", lang)}</p>
+                {shoutouts.map((s, idx) => (
+                  <div className="shoutout-row" key={idx}>
+                    <label className="field-label">
+                      <span>{t("shoutoutPerson", lang)}</span>
+                      <select
+                        value={s.personId}
+                        onChange={(e) => {
                           const next = [...shoutouts];
-                          next[idx] = { ...next[idx], note: chip };
+                          next[idx] = { ...next[idx], personId: e.target.value };
                           setShoutouts(next);
                         }}
                       >
-                        {chip}
-                      </button>
-                    ))}
+                        <option value="">{t("selectNominee", lang)}</option>
+                        {PEOPLE.filter((p) => p.id !== voterId).map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="field-label grow">
+                      <span>{t("shoutoutNote", lang)}</span>
+                      <input
+                        type="text"
+                        maxLength={280}
+                        placeholder={t("shoutoutNotePh", lang)}
+                        value={s.note}
+                        onChange={(e) => {
+                          const next = [...shoutouts];
+                          next[idx] = { ...next[idx], note: e.target.value };
+                          setShoutouts(next);
+                        }}
+                      />
+                    </label>
+                    <div className="chip-row" aria-label={t("chips", lang)}>
+                      {chips.map((chip) => (
+                        <button
+                          key={chip}
+                          type="button"
+                          className="chip"
+                          onClick={() => {
+                            const next = [...shoutouts];
+                            next[idx] = { ...next[idx], note: chip };
+                            setShoutouts(next);
+                          }}
+                        >
+                          {chip}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      className="linkish"
+                      onClick={() =>
+                        setShoutouts((list) => list.filter((_, i) => i !== idx))
+                      }
+                    >
+                      {t("remove", lang)}
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    className="linkish"
-                    onClick={() =>
-                      setShoutouts((list) => list.filter((_, i) => i !== idx))
-                    }
-                  >
-                    {t("remove", lang)}
+                ))}
+                {shoutouts.length < 3 ? (
+                  <button type="button" className="secondary" onClick={addShoutout}>
+                    {t("addShoutout", lang)}
                   </button>
-                </div>
-              ))}
-              {shoutouts.length < 3 ? (
-                <button type="button" className="secondary" onClick={addShoutout}>
-                  {t("addShoutout", lang)}
+                ) : null}
+              </section>
+
+              {submitError ? <p className="error">{submitError}</p> : null}
+
+              <div className="submit-bar">
+                <button type="submit" className="cta" disabled={submitting}>
+                  {submitting ? t("submitting", lang) : t("submit", lang)}
                 </button>
-              ) : null}
-            </section>
-
-            {submitError ? <p className="error">{submitError}</p> : null}
-
-            <div className="submit-bar">
-              <button type="submit" className="cta" disabled={submitting}>
-                {submitting ? t("submitting", lang) : t("submit", lang)}
-              </button>
-              <p className="hint">
-                {t("closes", lang)} ·{" "}
-                {VOTING_CLOSES_AT.toLocaleString(
-                  lang === "jp" ? "ja-JP" : "en-US",
-                  { timeZone: "Asia/Tokyo" },
-                )}
-              </p>
-            </div>
-          </form>
+                <p className="hint">
+                  {t("closes", lang)} ·{" "}
+                  {VOTING_CLOSES_AT.toLocaleString(
+                    lang === "jp" ? "ja-JP" : "en-US",
+                    { timeZone: "Asia/Tokyo" },
+                  )}
+                </p>
+              </div>
+            </form>
+          </div>
         </main>
       )}
     </div>

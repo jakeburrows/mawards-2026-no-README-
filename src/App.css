@@ -279,40 +279,107 @@
 
 .hero-plane {
   position: relative;
-  min-height: 52vh;
+  min-height: 58vh;
   display: grid;
   place-items: center;
+  align-self: stretch;
 }
 
-.polaroid {
-  width: min(72%, 320px);
-  background: #f6f1e6;
-  color: #2a2418;
-  padding: 0.85rem 0.85rem 1.4rem;
-  transform: rotate(4deg);
-  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+.hero-photo-frame {
+  width: min(100%, 520px);
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.4);
+  transform: rotate(-2deg);
   animation: floaty 7s ease-in-out infinite alternate;
+  border: 1px solid rgba(243, 238, 228, 0.18);
 }
 
-.polaroid-photo {
-  aspect-ratio: 1;
-  background:
-    linear-gradient(160deg, rgba(8, 21, 16, 0.25), transparent 40%),
-    radial-gradient(circle at 30% 30%, #6eb8c4, transparent 45%),
-    linear-gradient(140deg, #1f5a42, #b84a55 70%, #e2c15a);
+.hero-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: center 35%;
 }
 
-.polaroid p {
-  margin: 0.75rem 0 0;
+.hero-photo-caption {
+  position: absolute;
+  left: 0.9rem;
+  bottom: 0.75rem;
+  margin: 0;
+  padding: 0.25rem 0.55rem;
   font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: rgba(8, 21, 16, 0.55);
+  backdrop-filter: blur(6px);
+  border-radius: 6px;
 }
 
 .ballot {
-  max-width: 760px;
+  position: relative;
+  max-width: 1180px;
   margin: 0 auto;
   padding: 1rem 1.2rem 4rem;
+  display: grid;
+  grid-template-columns: 120px minmax(0, 760px) 120px;
+  gap: 1.1rem;
+  justify-content: center;
+  align-items: start;
+}
+
+.ballot-core {
+  min-width: 0;
+}
+
+.ballot-rail {
+  display: grid;
+  gap: 0.85rem;
+  position: sticky;
+  top: 1rem;
+  padding-top: 3.2rem;
+}
+
+.ballot-rail img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  opacity: 0.92;
+  filter: saturate(1.05);
+  animation: floaty 8s ease-in-out infinite alternate;
+}
+
+.ballot-rail.right img:nth-child(2) {
+  animation-delay: -2s;
+}
+
+.ballot-rail.left img:nth-child(3),
+.ballot-rail.right img:nth-child(3) {
+  animation-delay: -4s;
+}
+
+.ballot-strip {
+  display: none;
+  gap: 0.5rem;
+  overflow-x: auto;
+  margin: 0 0 1rem;
+  padding-bottom: 0.25rem;
+}
+
+.ballot-strip img {
+  flex: 0 0 auto;
+  width: 118px;
+  height: 86px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--line);
 }
 
 .ballot-intro {
@@ -340,6 +407,27 @@
   padding: 1.2rem 1.15rem 1.35rem;
   margin-bottom: 1rem;
   backdrop-filter: blur(10px);
+}
+
+.category {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 0.95rem;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.cat-side-photo {
+  border-radius: 12px;
+  background:
+    linear-gradient(180deg, rgba(8, 21, 16, 0.15), rgba(8, 21, 16, 0.45)),
+    var(--side-photo) center / cover no-repeat;
+  min-height: 100%;
+  border: 1px solid var(--line);
+}
+
+.cat-body {
+  min-width: 0;
 }
 
 .voter-block h2,
@@ -478,6 +566,21 @@
   }
 }
 
+@media (max-width: 1100px) {
+  .ballot {
+    grid-template-columns: 1fr;
+    max-width: 760px;
+  }
+
+  .ballot-rail {
+    display: none;
+  }
+
+  .ballot-strip {
+    display: flex;
+  }
+}
+
 @media (max-width: 820px) {
   .hero {
     grid-template-columns: 1fr;
@@ -490,11 +593,21 @@
   }
 
   .hero-plane {
-    min-height: 42vw;
+    min-height: auto;
     order: -1;
   }
 
-  .polaroid {
-    width: min(58%, 240px);
+  .hero-photo-frame {
+    width: min(92%, 420px);
+    transform: rotate(0deg);
+  }
+
+  .category {
+    grid-template-columns: 1fr;
+  }
+
+  .cat-side-photo {
+    min-height: 120px;
+    aspect-ratio: 16 / 7;
   }
 }
