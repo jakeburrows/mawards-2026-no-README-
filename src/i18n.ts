@@ -90,16 +90,16 @@ const copy = {
   },
   successTitle: { en: "Ballot locked in", jp: "投票完了！" },
   successBody: {
-    en: "Thanks — your votes are saved. A CSV copy was downloaded on this device.",
-    jp: "ありがとうございました。投票は保存され、この端末にCSVがダウンロードされました。",
+    en: "Thanks — your votes are in. See you at the reveal.",
+    jp: "ありがとうございました。結果発表でお会いしましょう。",
   },
   successEmailOk: {
     en: "If this was the first ballot ever, check jake.burrows@meltwater.com for a FormSubmit “Activate” email and click it — then future ballots will email through.",
     jp: "初めての送信の場合は jake.burrows@meltwater.com に FormSubmit の「Activate」メールが届いているので、リンクを開いて有効化してください。以降の投票メールが届くようになります。",
   },
   successEmailWarn: {
-    en: "Email may not have arrived (FormSubmit is often slow). Use the downloaded CSV / admin.html to collect results.",
-    jp: "メールが届いていない可能性があります（FormSubmitは遅延しやすいです）。ダウンロードされたCSVか admin.html で集計してください。",
+    en: "Email may be delayed (FormSubmit is often slow). Your vote is still locked on this device.",
+    jp: "メールが遅れることがあります（FormSubmitは遅延しやすいです）。この端末では投票済みとしてロックされています。",
   },
   errorGeneric: {
     en: "Something went wrong. Try again in a moment.",

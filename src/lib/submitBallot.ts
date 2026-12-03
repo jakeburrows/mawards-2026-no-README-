@@ -3,7 +3,6 @@ import { isVotingOpen } from "../data/config";
 import {
   appendBallotLog,
   buildCsvRow,
-  downloadCsvRow,
   type ShoutoutDraft,
 } from "./ballotStorage";
 
@@ -63,7 +62,6 @@ export async function submitBallot(payload: BallotPayload): Promise<SubmitResult
     shoutouts,
     csvRow,
   });
-  downloadCsvRow(csvRow, payload.voterId);
 
   const form = new FormData();
   form.set("_subject", `M|AWARDS 2026 ballot — ${payload.voterId}`);
@@ -109,13 +107,13 @@ export async function submitBallot(payload: BallotPayload): Promise<SubmitResult
       if (!emailQueued) {
         emailNote =
           data.message ||
-          "FormSubmit did not confirm delivery. Your ballot CSV was still downloaded.";
+          "FormSubmit did not confirm delivery. Votes are still locked on this device.";
       }
     } catch {
       // Cloudflare / HTML responses — treat email as uncertain.
       emailQueued = false;
       emailNote =
-        "Email gateway was slow or blocked. Your ballot CSV was downloaded on this device.";
+        "Email gateway was slow or blocked. Your votes are still saved on this device.";
     }
 
     return { csvRow, emailQueued, emailNote };
@@ -125,14 +123,13 @@ export async function submitBallot(payload: BallotPayload): Promise<SubmitResult
         csvRow,
         emailQueued: false,
         emailNote:
-          "Email timed out. Your ballot CSV was downloaded — paste the csv_row into /admin.html.",
+          "Email timed out. Your votes are still locked on this device.",
       };
     }
     return {
       csvRow,
       emailQueued: false,
-      emailNote:
-        "Email failed. Your ballot CSV was downloaded — paste the csv_row into /admin.html.",
+      emailNote: "Email failed. Your votes are still locked on this device.",
     };
   } finally {
     window.clearTimeout(timer);

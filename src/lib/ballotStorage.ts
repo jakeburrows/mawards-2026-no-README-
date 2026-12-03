@@ -165,21 +165,3 @@ export function loadBallotLog(): BallotLogEntry[] {
     return [];
   }
 }
-
-export function downloadCsvRow(csvRow: string, voterId: string): void {
-  const header = [
-    "submittedAt",
-    "voterId",
-    "lang",
-    ...CATEGORIES.map((c) => c.id),
-    "shoutouts",
-  ].join(",");
-  const blob = new Blob([[header, csvRow].join("\n")], {
-    type: "text/csv;charset=utf-8",
-  });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `mawards-2026-${voterId}.csv`;
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
