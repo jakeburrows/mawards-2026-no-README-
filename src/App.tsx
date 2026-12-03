@@ -13,15 +13,23 @@ type Phase = "gate" | "ballot" | "done";
 
 const BASE = import.meta.env.BASE_URL;
 const PHOTO = {
-  hero: `${BASE}photos/tokyo-hero.jpg`,
-  cool: `${BASE}photos/tokyo-cool.jpg`,
+  /** Cool sunglasses team Japan group — hero */
+  hero: `${BASE}photos/tokyo-cool.jpg`,
+  /** Full office thank-you group */
+  group: `${BASE}photos/tokyo-hero.jpg`,
   collage: `${BASE}photos/tokyo-collage.jpg`,
   snow: `${BASE}photos/side-snow.jpg`,
   party: `${BASE}photos/side-party.jpg`,
   fuji: `${BASE}photos/side-fuji.jpg`,
 } as const;
 
-const SIDEBAR_PHOTOS = [PHOTO.snow, PHOTO.party, PHOTO.fuji, PHOTO.cool, PHOTO.collage] as const;
+const SIDEBAR_PHOTOS = [
+  PHOTO.snow,
+  PHOTO.party,
+  PHOTO.fuji,
+  PHOTO.group,
+  PHOTO.collage,
+] as const;
 
 function initialVotes(): Record<string, string> {
   return Object.fromEntries(CATEGORIES.map((c) => [c.id, ""]));
@@ -195,14 +203,9 @@ export default function App() {
       ) : (
         <main className="ballot">
           <aside className="ballot-rail left" aria-hidden="true">
-            <img src={PHOTO.cool} alt="" />
+            <img src={PHOTO.group} alt="" />
             <img src={PHOTO.snow} alt="" />
             <img src={PHOTO.party} alt="" />
-          </aside>
-          <aside className="ballot-rail right" aria-hidden="true">
-            <img src={PHOTO.collage} alt="" />
-            <img src={PHOTO.fuji} alt="" />
-            <img src={PHOTO.hero} alt="" />
           </aside>
 
           <div className="ballot-core">
@@ -368,6 +371,12 @@ export default function App() {
               </div>
             </form>
           </div>
+
+          <aside className="ballot-rail right" aria-hidden="true">
+            <img src={PHOTO.collage} alt="" />
+            <img src={PHOTO.fuji} alt="" />
+            <img src={PHOTO.hero} alt="" />
+          </aside>
         </main>
       )}
     </div>
