@@ -1,8 +1,11 @@
 import { CATEGORIES } from "../data/categories";
 import { isVotingOpen } from "../data/config";
+import { voterCodeFor } from "../data/people";
 import {
   appendBallotLog,
-  buildCsvRow,
+  appendCheckIn,
+  buildAnonCsvRow,
+  buildCheckInCsvRow,
   type ShoutoutDraft,
 } from "./ballotStorage";
 
@@ -25,6 +28,50 @@ export type SubmitResult = {
   emailNote?: string;
 };
 
+async function postForm(form: FormData, signal: AbortSignal): Promise<{
+  emailQueued: boolean;
+  emailNote?: string;
+}> {
+  const res = await fetch(FORMSUBMIT_URL, {
+    method: "POST",
+    headers: { Accept: "application/json" },
+    body: form,
+    signal,
+    referrerPolicy: "origin",
+  });
+  const text = await res.text();
+  try {
+    const data = JSON.parse(text) as {
+      success?: string | boolean;
+      message?: string;
+    };
+    const ok =
+      data.success === true ||
+      data.success === "true" ||
+      String(data.message ?? "")
+        .toLowerCase()
+        .includes("success");
+    if (ok && res.ok) return { emailQueued: true };
+    return {
+      emailQueued: false,
+      emailNote:
+        data.message ||
+        "FormSubmit did not confirm delivery. Votes are still locked on this device.",
+    };
+  } catch {
+    return {
+      emailQueued: false,
+      emailNote:
+        "Email gateway was slow or blocked. Your votes are still saved on this device.",
+    };
+  }
+}
+
+/**
+ * Sends two separate FormSubmit messages so vote choices stay anonymous:
+ * 1) check-in — voterId / voterCode only (for “who hasn’t voted”)
+ * 2) ballot — votes + shoutouts with a random ballotId (no voter identity)
+ */
 export async function submitBallot(payload: BallotPayload): Promise<SubmitResult> {
   if (!isVotingOpen()) {
     throw new Error("Voting is closed");
@@ -38,96 +85,99 @@ export async function submitBallot(payload: BallotPayload): Promise<SubmitResult
 
   const submittedAt = new Date().toISOString();
   const shoutouts: ShoutoutDraft[] = payload.shoutouts.slice(0, 3);
-  const csvHeader = [
-    "submittedAt",
-    "voterId",
-    "lang",
-    ...CATEGORIES.map((c) => c.id),
-    "shoutouts",
-  ].join(",");
-  const csvRow = buildCsvRow({
+  const ballotId = crypto.randomUUID();
+  const voterCode = voterCodeFor(payload.voterId);
+
+  const anonCsv = buildAnonCsvRow({
     submittedAt,
-    voterId: payload.voterId,
+    ballotId,
     lang: payload.lang,
     votes: payload.votes,
     shoutouts,
   });
+  const checkInCsv = buildCheckInCsvRow({
+    submittedAt,
+    voterId: payload.voterId,
+    voterCode,
+  });
 
-  // Always keep a local copy so results are not lost if email fails.
   appendBallotLog({
     submittedAt,
-    voterId: payload.voterId,
+    ballotId,
     lang: payload.lang,
     votes: payload.votes,
     shoutouts,
-    csvRow,
+    csvRow: anonCsv,
+  });
+  appendCheckIn({
+    submittedAt,
+    voterId: payload.voterId,
+    voterCode,
+    csvRow: checkInCsv,
   });
 
-  const form = new FormData();
-  form.set("_subject", `M|AWARDS 2026 ballot — ${payload.voterId}`);
-  form.set("_template", "box");
-  form.set("_captcha", "false");
-  form.set("_honey", "");
-  form.set("submittedAt", submittedAt);
-  form.set("voterId", payload.voterId);
-  form.set("lang", payload.lang);
-  form.set("votes_json", JSON.stringify(payload.votes));
-  form.set("shoutouts_json", JSON.stringify(shoutouts));
-  form.set("csv_header", csvHeader);
-  form.set("csv_row", csvRow);
+  const checkInForm = new FormData();
+  checkInForm.set("_subject", `M|AWARDS 2026 check-in — ${voterCode}`);
+  checkInForm.set("_template", "box");
+  checkInForm.set("_captcha", "false");
+  checkInForm.set("_honey", "");
+  checkInForm.set("type", "checkin");
+  checkInForm.set("submittedAt", submittedAt);
+  checkInForm.set("voterCode", voterCode);
+  checkInForm.set("voterId", payload.voterId);
+  checkInForm.set("csv_row", checkInCsv);
+
+  const ballotForm = new FormData();
+  ballotForm.set("_subject", `M|AWARDS 2026 anonymous ballot — ${ballotId.slice(0, 8)}`);
+  ballotForm.set("_template", "box");
+  ballotForm.set("_captcha", "false");
+  ballotForm.set("_honey", "");
+  ballotForm.set("type", "ballot");
+  ballotForm.set("submittedAt", submittedAt);
+  ballotForm.set("ballotId", ballotId);
+  ballotForm.set("lang", payload.lang);
+  ballotForm.set("votes_json", JSON.stringify(payload.votes));
+  ballotForm.set(
+    "shoutouts_json",
+    JSON.stringify(shoutouts.map((s) => ({ personId: s.personId, note: s.note }))),
+  );
+  ballotForm.set(
+    "csv_header",
+    [
+      "submittedAt",
+      "ballotId",
+      "lang",
+      ...CATEGORIES.map((c) => c.id),
+      "shoutouts",
+    ].join(","),
+  );
+  ballotForm.set("csv_row", anonCsv);
 
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), SUBMIT_TIMEOUT_MS);
 
   try {
-    const res = await fetch(FORMSUBMIT_URL, {
-      method: "POST",
-      headers: { Accept: "application/json" },
-      body: form,
-      signal: controller.signal,
-      referrerPolicy: "origin",
-    });
-
-    const text = await res.text();
-    let emailQueued = false;
-    let emailNote: string | undefined;
-
-    try {
-      const data = JSON.parse(text) as {
-        success?: string | boolean;
-        message?: string;
-      };
-      const ok =
-        data.success === true ||
-        data.success === "true" ||
-        String(data.message ?? "")
-          .toLowerCase()
-          .includes("success");
-      emailQueued = Boolean(ok) && res.ok;
-      if (!emailQueued) {
-        emailNote =
-          data.message ||
-          "FormSubmit did not confirm delivery. Votes are still locked on this device.";
-      }
-    } catch {
-      // Cloudflare / HTML responses — treat email as uncertain.
-      emailQueued = false;
-      emailNote =
-        "Email gateway was slow or blocked. Your votes are still saved on this device.";
-    }
-
-    return { csvRow, emailQueued, emailNote };
+    // Fire both; participation + anonymous votes stay separated in email.
+    const [checkInResult, ballotResult] = await Promise.all([
+      postForm(checkInForm, controller.signal),
+      postForm(ballotForm, controller.signal),
+    ]);
+    const emailQueued = checkInResult.emailQueued && ballotResult.emailQueued;
+    const emailNote = emailQueued
+      ? undefined
+      : ballotResult.emailNote || checkInResult.emailNote;
+    return { csvRow: anonCsv, emailQueued, emailNote };
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") {
       return {
-        csvRow,
+        csvRow: anonCsv,
         emailQueued: false,
         emailNote:
           "Email timed out. Your votes are still locked on this device.",
       };
     }
     return {
-      csvRow,
+      csvRow: anonCsv,
       emailQueued: false,
       emailNote: "Email failed. Your votes are still locked on this device.",
     };

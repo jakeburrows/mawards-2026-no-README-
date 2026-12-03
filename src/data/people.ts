@@ -547,6 +547,34 @@ export function personById(id: string): Person | undefined {
   return PEOPLE.find((p) => p.id === id);
 }
 
+/** Stable anonymous-facing voter codes (MW-01…), alphabetical by name. */
+const VOTER_CODES: Record<string, string> = Object.fromEntries(
+  [...PEOPLE]
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((p, i) => [p.id, `MW-${String(i + 1).padStart(2, "0")}`]),
+);
+
+export function voterCodeFor(id: string): string {
+  return VOTER_CODES[id] ?? id;
+}
+
+export function personByVoterCode(code: string): Person | undefined {
+  const normalized = code.trim().toUpperCase();
+  const id = Object.entries(VOTER_CODES).find(([, c]) => c === normalized)?.[0];
+  return id ? personById(id) : undefined;
+}
+
+export function allVoterRoster(): { id: string; name: string; code: string; department: string }[] {
+  return [...PEOPLE]
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((p) => ({
+      id: p.id,
+      name: p.name,
+      code: voterCodeFor(p.id),
+      department: p.department,
+    }));
+}
+
 /** Departments with only one nominee — useful for reassignment. */
 export function singletonDepartments(): { department: string; person: Person }[] {
   const counts = new Map<string, Person[]>();

@@ -47,7 +47,7 @@
         font: inherit; border-radius: 10px; border: 1px solid var(--line);
         background: #143226; color: var(--ink); padding: 0.7rem 0.9rem;
       }
-      textarea { width: 100%; min-height: 160px; resize: vertical; color: var(--ink); }
+      textarea { width: 100%; min-height: 140px; resize: vertical; color: var(--ink); }
       textarea::placeholder { color: rgba(255,248,238,0.45); }
       .row { display:flex; flex-wrap:wrap; gap:0.55rem; align-items:center; margin-top:0.75rem; }
       button { background: var(--gold); color:#1a1408; border:0; font-weight:700; cursor:pointer; }
@@ -108,7 +108,15 @@
       body.hide-counts .votes, body.hide-counts .runner span, body.hide-counts .card .meta { display:none !important; }
       .shoutouts { margin-top: 1.5rem; }
       .shoutout { border-left: 3px solid var(--gold); padding: 0.65rem 0.9rem; margin: 0.5rem 0; background: rgba(255,248,238,0.05); color: var(--ink); }
-      .shoutout .from { color: var(--ink-muted); }
+      .missing-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.55rem; margin-top: 0.85rem; }
+      .missing-item {
+        border: 1px solid var(--line); border-radius: 12px; padding: 0.65rem 0.75rem;
+        background: rgba(12,30,22,0.8);
+      }
+      .missing-item .code { color: var(--gold); font-weight: 800; letter-spacing: 0.04em; }
+      .missing-item .name { color: #fff; font-weight: 600; }
+      .missing-item .dept { color: var(--ink-muted); font-size: 0.9rem; }
+      .pill { display:inline-block; padding: 0.2rem 0.55rem; border-radius: 999px; border:1px solid var(--line); color: var(--ice); font-size: 0.85rem; font-weight: 700; }
       @media (max-width: 760px) {
         .slide { grid-template-columns: 1fr; text-align: center; }
         .slide-art { margin: 0 auto; width: 140px; height: 140px; }
@@ -125,27 +133,46 @@
         <p class="brand">M|AWARDS <span>2026</span> · Results</p>
         <h1 style="font-size: clamp(1.9rem, 4vw, 2.7rem); margin: 0.35rem 0 0.55rem;">Night-of slides helper</h1>
         <p class="lede">
-          Collect all ballot rows in one place, tally winners, present full-screen, and export a PowerPoint for the night.
+          Votes are anonymous. Ballots never include who cast them. Use check-ins only to see who still needs to vote.
         </p>
       </header>
 
       <section class="panel setup">
-        <label class="field" for="rows">Paste ballots (csv_row lines, whole emails, or a combined CSV)</label>
-        <textarea id="rows" placeholder="Paste many FormSubmit emails or csv_row lines here — bulk is fine."></textarea>
+        <label class="field" for="rows">Paste anonymous ballots (csv_row from “anonymous ballot” emails)</label>
+        <textarea id="rows" placeholder="Paste ballot csv_row lines or whole FormSubmit ballot emails — bulk is fine."></textarea>
         <div class="row">
-          <button id="loadLog" type="button" class="secondary">Load from this browser</button>
-          <label class="file-btn">Upload files (multi OK)
+          <button id="loadLog" type="button" class="secondary">Load ballots from this browser</button>
+          <label class="file-btn">Upload ballot files
             <input id="file" type="file" accept=".csv,text/csv,text/plain,.eml,.txt" multiple hidden />
           </label>
           <button id="tally" type="button">Tally results</button>
         </div>
         <p class="tips">
-          <strong>Easier collection:</strong> you don’t need one download per vote.
-          Copy <code>csv_row</code> from each FormSubmit email into this box (all at once),
-          or forward/save emails as text and <strong>upload multiple files</strong>.
-          Then tally once.
+          <strong>Anonymous votes:</strong> only paste emails whose subject starts with
+          <code>anonymous ballot</code>. Do <em>not</em> paste check-in emails here — those have voter IDs and no award choices.
         </p>
         <p class="status" id="status"></p>
+      </section>
+
+      <section class="panel setup">
+        <label class="field" for="checkins">Who hasn’t voted? Paste check-in emails / csv_row lines</label>
+        <textarea id="checkins" placeholder="Paste check-in emails (subject: check-in — MW-##) or csv rows: submittedAt,voterId,voterCode,checkin"></textarea>
+        <div class="row">
+          <button id="loadCheckins" type="button" class="secondary">Load check-ins from this browser</button>
+          <label class="file-btn">Upload check-in files
+            <input id="checkinFile" type="file" accept=".csv,text/csv,text/plain,.eml,.txt" multiple hidden />
+          </label>
+          <button id="scanMissing" type="button">Show who hasn’t voted</button>
+        </div>
+        <p class="tips">
+          Each employee has a voter ID like <strong>MW-01</strong>. Check-in emails prove participation only —
+          they cannot be linked to which awards someone chose.
+        </p>
+        <p class="status" id="checkinStatus"></p>
+        <div id="participation" hidden>
+          <p id="participationSummary"></p>
+          <div class="missing-grid" id="missingList"></div>
+        </div>
       </section>
 
       <div class="toolbar toolbar-main overview-block" id="toolbar" hidden>
@@ -180,9 +207,11 @@
     </div>
 
     <script>
-const PEOPLE = {"masayuki-akada": "Masayuki (Marty) Akada", "jake-burrows": "Jake Burrows", "joseph-latteri": "Joseph Latteri", "shun-okai": "Shun Okai", "keiko-okada": "Keiko Okada", "hay-yau": "Hay Yau", "lucy-li": "Lucy Li", "masanori-uehara": "Masanori Uehara", "momo-miyazaki": "Momo Miyazaki", "hiroyoshi-nakagawa": "Hiroyoshi Nakagawa", "reona-tanaka": "Reona Tanaka", "jieun-oh": "Jieun Oh", "hideki-takayama": "Hideki Takayama", "iyo-yamasaki": "Iyo Yamasaki", "ryo-takahashi": "Ryo Takahashi", "yuji-sasaki": "Yuji Sasaki", "ayumi-mantoku": "Ayumi Mantoku", "gabriel-galvano": "Gabriel Pradipta David Galvano", "younkyung-jeon": "Younkyung Jeon", "norihide-kaseda": "Norihide Kaseda", "yuki-hirajo": "Yuki Hirajo", "nanami-hase": "Nanami Hase", "shoko-enomoto": "Shoko Enomoto", "enika-liu": "Enika Liu", "miki-hamakawa": "Miki Hamakawa", "kozue-irei": "Kozue Irei", "shizuku-takayama": "Shizuku Takayama", "chihiro-saito": "Chihiro Saito", "mao-matsumoto": "Mao Matsumoto", "noriko-ohkita": "Noriko Ohkita", "soya-kanemaru": "Soya Kanemaru", "tamaki-yoshikiyo": "Tamaki Yoshikiyo", "sakiko-murakami": "Sakiko Murakami", "shion-kuriyama": "Shion Kuriyama", "sakurako-iwamoto": "Sakurako Iwamoto", "valentina-hanada": "Valentina Hanada", "sihoon-kim": "Si Hoon Kim", "ryozo-tanaka": "Ryozo Tanaka", "satoru-kamibayashi": "Satoru Kamibayashi", "miu-kawarasaki": "Miu Kawarasaki", "takumine-matsuo": "Takumine Matsuo", "shuhei-goto": "Shuhei Goto", "suzu-murasato": "Suzu Murasato", "ibuki-shima": "Ibuki Shima", "anzu-kobayashi": "Anzu Kobayashi", "kumpei-otsuka": "Kumpei Otsuka", "hana-yoshida": "Hana Yoshida", "aimi-hatayama": "Aimi Hatayama", "marco-cheng": "Marco Cheng", "airi-smith": "Airi Smith", "shiori-masumitsu": "Shiori Masumitsu", "lisa-igarashi": "Lisa Igarashi Vanderhoof", "haruka-matsuzaki": "Haruka Matsuzaki", "tomoya-maekawa": "Tomoya Maekawa", "yuki-yamaguchi": "Yuki Yamaguchi", "aya-matsumoto": "Aya Matsumoto", "keiko-yamasaki": "Keiko Yamasaki", "thuy-hoang": "Thuy Hoang", "mone-sano": "Mone Sano", "tomoka-aiyama": "Tomoka Aiyama", "akari-matsumoto": "Akari Matsumoto", "agne-lew": "Agne Lew", "makiko-tanaka": "Makiko Tanaka", "cristine-chan": "Cristine Chan"};
+const PEOPLE = {"agne-lew":"Agne Lew","aimi-hatayama":"Aimi Hatayama","airi-smith":"Airi Smith","akari-matsumoto":"Akari Matsumoto","anzu-kobayashi":"Anzu Kobayashi","aya-matsumoto":"Aya Matsumoto","ayumi-mantoku":"Ayumi Mantoku","chihiro-saito":"Chihiro Saito","cristine-chan":"Cristine Chan","enika-liu":"Enika Liu","gabriel-galvano":"Gabriel Pradipta David Galvano","hana-yoshida":"Hana Yoshida","haruka-matsuzaki":"Haruka Matsuzaki","hay-yau":"Hay Yau","hideki-takayama":"Hideki Takayama","hiroyoshi-nakagawa":"Hiroyoshi Nakagawa","ibuki-shima":"Ibuki Shima","iyo-yamasaki":"Iyo Yamasaki","jake-burrows":"Jake Burrows","jieun-oh":"Jieun Oh","joseph-latteri":"Joseph Latteri","keiko-okada":"Keiko Okada","keiko-yamasaki":"Keiko Yamasaki","kozue-irei":"Kozue Irei","kumpei-otsuka":"Kumpei Otsuka","lisa-igarashi":"Lisa Igarashi Vanderhoof","lucy-li":"Lucy Li","makiko-tanaka":"Makiko Tanaka","mao-matsumoto":"Mao Matsumoto","marco-cheng":"Marco Cheng","masanori-uehara":"Masanori Uehara","masayuki-akada":"Masayuki (Marty) Akada","miki-hamakawa":"Miki Hamakawa","miu-kawarasaki":"Miu Kawarasaki","momo-miyazaki":"Momo Miyazaki","mone-sano":"Mone Sano","nanami-hase":"Nanami Hase","norihide-kaseda":"Norihide Kaseda","noriko-ohkita":"Noriko Ohkita","reona-tanaka":"Reona Tanaka","ryo-takahashi":"Ryo Takahashi","ryozo-tanaka":"Ryozo Tanaka","sakiko-murakami":"Sakiko Murakami","sakurako-iwamoto":"Sakurako Iwamoto","satoru-kamibayashi":"Satoru Kamibayashi","shion-kuriyama":"Shion Kuriyama","shiori-masumitsu":"Shiori Masumitsu","shizuku-takayama":"Shizuku Takayama","shoko-enomoto":"Shoko Enomoto","shuhei-goto":"Shuhei Goto","shun-okai":"Shun Okai","sihoon-kim":"Si Hoon Kim","soya-kanemaru":"Soya Kanemaru","suzu-murasato":"Suzu Murasato","takumine-matsuo":"Takumine Matsuo","tamaki-yoshikiyo":"Tamaki Yoshikiyo","thuy-hoang":"Thuy Hoang","tomoka-aiyama":"Tomoka Aiyama","tomoya-maekawa":"Tomoya Maekawa","valentina-hanada":"Valentina Hanada","younkyung-jeon":"Younkyung Jeon","yuji-sasaki":"Yuji Sasaki","yuki-hirajo":"Yuki Hirajo","yuki-yamaguchi":"Yuki Yamaguchi"};
+const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisition","code":"MW-01"},{"id":"aimi-hatayama","name":"Aimi Hatayama","department":"Implementation","code":"MW-02"},{"id":"airi-smith","name":"Airi Smith","department":"Central Functions","code":"MW-03"},{"id":"akari-matsumoto","name":"Akari Matsumoto","department":"Central Functions","code":"MW-04"},{"id":"anzu-kobayashi","name":"Anzu Kobayashi","department":"Central Functions","code":"MW-05"},{"id":"aya-matsumoto","name":"Aya Matsumoto","department":"Client Insights","code":"MW-06"},{"id":"ayumi-mantoku","name":"Ayumi Mantoku","department":"CA (MM/SMB Sales)","code":"MW-07"},{"id":"chihiro-saito","name":"Chihiro Saito","department":"ES CS","code":"MW-08"},{"id":"cristine-chan","name":"Cristine Chan","department":"Central Functions","code":"MW-09"},{"id":"enika-liu","name":"Enika Liu","department":"ES CS","code":"MW-10"},{"id":"gabriel-galvano","name":"Gabriel Pradipta David Galvano","department":"CA (MM/SMB Sales)","code":"MW-11"},{"id":"hana-yoshida","name":"Hana Yoshida","department":"Implementation","code":"MW-12"},{"id":"haruka-matsuzaki","name":"Haruka Matsuzaki","department":"SMB CS","code":"MW-13"},{"id":"hay-yau","name":"Hay Yau","department":"Management","code":"MW-14"},{"id":"hideki-takayama","name":"Hideki Takayama","department":"Enterprise Sales","code":"MW-15"},{"id":"hiroyoshi-nakagawa","name":"Hiroyoshi Nakagawa","department":"Enterprise Sales","code":"MW-16"},{"id":"ibuki-shima","name":"Ibuki Shima","department":"Renewals","code":"MW-17"},{"id":"iyo-yamasaki","name":"Iyo Yamasaki","department":"Enterprise Sales","code":"MW-18"},{"id":"jake-burrows","name":"Jake Burrows","department":"Management","code":"MW-19"},{"id":"jieun-oh","name":"Jieun Oh","department":"Enterprise Sales","code":"MW-20"},{"id":"joseph-latteri","name":"Joseph Latteri","department":"Management","code":"MW-21"},{"id":"keiko-okada","name":"Keiko Okada","department":"Central Functions","code":"MW-22"},{"id":"keiko-yamasaki","name":"Keiko Yamasaki","department":"Client Insights","code":"MW-23"},{"id":"kozue-irei","name":"Kozue Irei","department":"ES CS","code":"MW-24"},{"id":"kumpei-otsuka","name":"Kumpei Otsuka","department":"ES CS","code":"MW-25"},{"id":"lisa-igarashi","name":"Lisa Igarashi Vanderhoof","department":"SMB CS","code":"MW-26"},{"id":"lucy-li","name":"Lucy Li","department":"Central Functions","code":"MW-27"},{"id":"makiko-tanaka","name":"Makiko Tanaka","department":"Central Functions","code":"MW-28"},{"id":"mao-matsumoto","name":"Mao Matsumoto","department":"ES CS","code":"MW-29"},{"id":"marco-cheng","name":"Marco Cheng","department":"Implementation","code":"MW-30"},{"id":"masanori-uehara","name":"Masanori Uehara","department":"Enterprise Sales","code":"MW-31"},{"id":"masayuki-akada","name":"Masayuki (Marty) Akada","department":"Management","code":"MW-32"},{"id":"miki-hamakawa","name":"Miki Hamakawa","department":"ES CS","code":"MW-33"},{"id":"miu-kawarasaki","name":"Miu Kawarasaki","department":"BDR","code":"MW-34"},{"id":"momo-miyazaki","name":"Momo Miyazaki","department":"Enterprise Sales","code":"MW-35"},{"id":"mone-sano","name":"Mone Sano","department":"Client Insights","code":"MW-36"},{"id":"nanami-hase","name":"Nanami Hase","department":"ES CS","code":"MW-37"},{"id":"norihide-kaseda","name":"Norihide Kaseda","department":"CA (MM/SMB Sales)","code":"MW-38"},{"id":"noriko-ohkita","name":"Noriko Ohkita","department":"ES CS","code":"MW-39"},{"id":"reona-tanaka","name":"Reona Tanaka","department":"Enterprise Sales","code":"MW-40"},{"id":"ryo-takahashi","name":"Ryo Takahashi","department":"Enterprise Sales","code":"MW-41"},{"id":"ryozo-tanaka","name":"Ryozo Tanaka","department":"ECS","code":"MW-42"},{"id":"sakiko-murakami","name":"Sakiko Murakami","department":"ES CS","code":"MW-43"},{"id":"sakurako-iwamoto","name":"Sakurako Iwamoto","department":"ES CS","code":"MW-44"},{"id":"satoru-kamibayashi","name":"Satoru Kamibayashi","department":"ECS","code":"MW-45"},{"id":"shion-kuriyama","name":"Shion Kuriyama","department":"ES CS","code":"MW-46"},{"id":"shiori-masumitsu","name":"Shiori Masumitsu","department":"SMB CS","code":"MW-47"},{"id":"shizuku-takayama","name":"Shizuku Takayama","department":"ES CS","code":"MW-48"},{"id":"shoko-enomoto","name":"Shoko Enomoto","department":"ES CS","code":"MW-49"},{"id":"shuhei-goto","name":"Shuhei Goto","department":"BDR","code":"MW-50"},{"id":"shun-okai","name":"Shun Okai","department":"Management","code":"MW-51"},{"id":"sihoon-kim","name":"Si Hoon Kim","department":"ES CS","code":"MW-52"},{"id":"soya-kanemaru","name":"Soya Kanemaru","department":"ES CS","code":"MW-53"},{"id":"suzu-murasato","name":"Suzu Murasato","department":"Renewals","code":"MW-54"},{"id":"takumine-matsuo","name":"Takumine Matsuo","department":"BDR","code":"MW-55"},{"id":"tamaki-yoshikiyo","name":"Tamaki Yoshikiyo","department":"ES CS","code":"MW-56"},{"id":"thuy-hoang","name":"Thuy Hoang","department":"Client Insights","code":"MW-57"},{"id":"tomoka-aiyama","name":"Tomoka Aiyama","department":"Central Functions","code":"MW-58"},{"id":"tomoya-maekawa","name":"Tomoya Maekawa","department":"SMB CS","code":"MW-59"},{"id":"valentina-hanada","name":"Valentina Hanada","department":"ES CS","code":"MW-60"},{"id":"younkyung-jeon","name":"Younkyung Jeon","department":"CA (MM/SMB Sales)","code":"MW-61"},{"id":"yuji-sasaki","name":"Yuji Sasaki","department":"CA (MM/SMB Sales)","code":"MW-62"},{"id":"yuki-hirajo","name":"Yuki Hirajo","department":"ES CS","code":"MW-63"},{"id":"yuki-yamaguchi","name":"Yuki Yamaguchi","department":"ES CS","code":"MW-64"}];
       const BASE = location.pathname.replace(/results\.html$/, "");
       const LOG_KEY = "mawards-2026-ballot-log";
+      const CHECKIN_KEY = "mawards-2026-checkins";
       const CATEGORIES = [
         { id: "rookie", order: 1, en: "Rookie of the Year", jp: "ルーキー・オブ・ザ・イヤー", image: "photos/categories/rookie.jpg" },
         { id: "most-improved", order: 2, en: "Most Improved", jp: "成長賞", image: "photos/categories/most-improved.jpg" },
@@ -217,11 +246,27 @@ const PEOPLE = {"masayuki-akada": "Masayuki (Marty) Akada", "jake-burrows": "Jak
         return out;
       }
 
+      function isUuidish(v) {
+        return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v || "");
+      }
+
       function looksLikeBallotRow(cols) {
         if (cols.length < 14) return false;
         if (cols[0] === "submittedAt") return false;
-        // submittedAt roughly ISO, voterId looks like slug
+        if ((cols[3] || "").toLowerCase() === "checkin") return false;
+        // New anonymous: ballotId UUID in col1. Legacy linked rows still tally but are not attributed.
         return /T|\d{4}-\d{2}-\d{2}/.test(cols[0]) && /[a-z0-9-]{3,}/i.test(cols[1] || "");
+      }
+
+      function looksLikeCheckInRow(cols) {
+        if (cols.length < 3) return false;
+        if (cols[0] === "submittedAt") return false;
+        const last = (cols[cols.length - 1] || "").toLowerCase();
+        if (last === "checkin") return true;
+        // submittedAt, voterId, voterCode
+        return /T|\d{4}-\d{2}-\d{2}/.test(cols[0]) &&
+          /^[a-z0-9-]+$/i.test(cols[1] || "") &&
+          /^MW-\d{2}$/i.test(cols[2] || "");
       }
 
       function extractRows(text) {
@@ -234,13 +279,11 @@ const PEOPLE = {"masayuki-akada": "Masayuki (Marty) Akada", "jake-burrows": "Jak
           seen.add(key);
           rows.push(cols);
         };
-        // Line-based
         for (const raw of text.split(/\r?\n/)) {
           const line = raw.trim();
           if (!line || line.startsWith("submittedAt,")) continue;
           push(parseCsvLine(line));
         }
-        // Also pull csv_row: values from pasted email bodies
         const re = /csv_row["'\s:=]+([^\n<]+)/gi;
         let m;
         while ((m = re.exec(text))) {
@@ -249,16 +292,53 @@ const PEOPLE = {"masayuki-akada": "Masayuki (Marty) Akada", "jake-burrows": "Jak
         return rows;
       }
 
+      function extractCheckIns(text) {
+        const found = new Map(); // voterId -> {voterId, voterCode, submittedAt}
+        const push = (cols) => {
+          if (!looksLikeCheckInRow(cols)) return;
+          const voterId = cols[1];
+          const voterCode = (cols[2] || "").toUpperCase();
+          if (!voterId) return;
+          found.set(voterId, { voterId, voterCode, submittedAt: cols[0] });
+        };
+        for (const raw of text.split(/\r?\n/)) {
+          const line = raw.trim();
+          if (!line || line.startsWith("submittedAt,")) continue;
+          push(parseCsvLine(line));
+        }
+        const re = /csv_row["'\s:=]+([^\n<]+)/gi;
+        let m;
+        while ((m = re.exec(text))) {
+          push(parseCsvLine(m[1].trim().replace(/^["']|["']$/g, "")));
+        }
+        // Also pick voterCode / voterId fields from FormSubmit bodies
+        const codeRe = /voterCode["'\s:=]+(MW-\d{2})/gi;
+        const idRe = /voterId["'\s:=]+([a-z0-9-]+)/gi;
+        const codes = [...text.matchAll(codeRe)].map((x) => x[1].toUpperCase());
+        const ids = [...text.matchAll(idRe)].map((x) => x[1]);
+        for (let i = 0; i < Math.max(codes.length, ids.length); i++) {
+          const voterCode = codes[i];
+          const voterId = ids[i] || (voterCode && ROSTER.find((r) => r.code === voterCode)?.id);
+          if (voterId) {
+            found.set(voterId, {
+              voterId,
+              voterCode: voterCode || (ROSTER.find((r) => r.id === voterId)?.code || ""),
+              submittedAt: "",
+            });
+          }
+        }
+        return [...found.values()];
+      }
+
       function tally(rows) {
         const byCat = Object.fromEntries(CATEGORIES.map((c) => [c.id, {}]));
         const shouts = [];
-        const voters = new Set();
         for (const cols of rows) {
-          const voterId = cols[1];
-          voters.add(voterId);
           CATEGORIES.forEach((cat, i) => {
             const nominee = cols[3 + i];
             if (!nominee) return;
+            // Skip if this looks like a check-in mistaken for a ballot
+            if (nominee.toLowerCase() === "checkin") return;
             byCat[cat.id][nominee] = (byCat[cat.id][nominee] || 0) + 1;
           });
           const shoutField = cols[3 + CATEGORIES.length] || "";
@@ -268,7 +348,7 @@ const PEOPLE = {"masayuki-akada": "Masayuki (Marty) Akada", "jake-burrows": "Jak
               const idx = p.indexOf(":");
               const personId = idx >= 0 ? p.slice(0, idx).trim() : p;
               const note = idx >= 0 ? p.slice(idx + 1).trim() : "";
-              if (personId) shouts.push({ personId, note, from: voterId });
+              if (personId) shouts.push({ personId, note });
             });
           }
         }
@@ -279,7 +359,7 @@ const PEOPLE = {"masayuki-akada": "Masayuki (Marty) Akada", "jake-burrows": "Jak
           const total = entries.reduce((s, e) => s + e.votes, 0);
           return { cat, entries, total, winner: entries[0] || null };
         });
-        return { ranked, shouts, ballotCount: rows.length, voterCount: voters.size };
+        return { ranked, shouts, ballotCount: rows.length };
       }
 
       function renderOverview(data) {
@@ -304,7 +384,7 @@ const PEOPLE = {"masayuki-akada": "Masayuki (Marty) Akada", "jake-burrows": "Jak
           overview.appendChild(card);
         });
         document.getElementById("summary").textContent =
-          `${data.ballotCount} ballot(s) · ${data.voterCount} unique voter(s) · click a card for slide view`;
+          `${data.ballotCount} anonymous ballot(s) · click a card for slide view`;
         const block = document.getElementById("shoutoutBlock");
         const list = document.getElementById("shoutouts");
         list.innerHTML = "";
@@ -313,7 +393,7 @@ const PEOPLE = {"masayuki-akada": "Masayuki (Marty) Akada", "jake-burrows": "Jak
           data.shouts.forEach((s) => {
             const div = document.createElement("div");
             div.className = "shoutout";
-            div.innerHTML = `<strong>${nameOf(s.personId)}</strong>${s.note ? " — " + s.note : ""} <span class="from">· from ${nameOf(s.from)}</span>`;
+            div.innerHTML = `<strong>${nameOf(s.personId)}</strong>${s.note ? " — " + s.note : ""}`;
             list.appendChild(div);
           });
         } else block.hidden = true;
@@ -344,6 +424,33 @@ const PEOPLE = {"masayuki-akada": "Masayuki (Marty) Akada", "jake-burrows": "Jak
       }
       function exitPresent() { document.body.classList.remove("present"); }
 
+      function renderMissing(checkins) {
+        const votedIds = new Set(checkins.map((c) => c.voterId));
+        // Also match by code if voterId missing from roster mapping
+        for (const c of checkins) {
+          const byCode = ROSTER.find((r) => r.code === (c.voterCode || "").toUpperCase());
+          if (byCode) votedIds.add(byCode.id);
+        }
+        const missing = ROSTER.filter((r) => !votedIds.has(r.id));
+        const box = document.getElementById("participation");
+        const list = document.getElementById("missingList");
+        box.hidden = false;
+        document.getElementById("participationSummary").innerHTML =
+          `<span class="pill">${votedIds.size} / ${ROSTER.length} checked in</span> · ` +
+          `<strong>${missing.length} still need to vote</strong>`;
+        list.innerHTML = "";
+        if (!missing.length) {
+          list.innerHTML = `<div class="missing-item"><div class="name">Everyone has checked in 🎉</div></div>`;
+          return;
+        }
+        missing.forEach((r) => {
+          const div = document.createElement("div");
+          div.className = "missing-item";
+          div.innerHTML = `<div class="code">${r.code}</div><div class="name">${r.name}</div><div class="dept">${r.department}</div>`;
+          list.appendChild(div);
+        });
+      }
+
       async function exportPpt() {
         if (!tallies) return;
         if (typeof PptxGenJS === "undefined") {
@@ -361,7 +468,7 @@ const PEOPLE = {"masayuki-akada": "Masayuki (Marty) Akada", "jake-burrows": "Jak
         title.background = { color: "081510" };
         title.addText("M|AWARDS 2026", { x: 0.8, y: 2.4, w: 11.7, h: 1, fontSize: 44, fontFace: "Arial", color: "F0D078", bold: true });
         title.addText("Tokyo office peer awards", { x: 0.8, y: 3.4, w: 11.7, h: 0.6, fontSize: 24, fontFace: "Arial", color: "FFF8EE" });
-        title.addText(`${tallies.ballotCount} ballots · ${tallies.voterCount} voters`, { x: 0.8, y: 4.2, w: 11.7, h: 0.4, fontSize: 16, fontFace: "Arial", color: "F0E6D4" });
+        title.addText(`${tallies.ballotCount} anonymous ballots`, { x: 0.8, y: 4.2, w: 11.7, h: 0.4, fontSize: 16, fontFace: "Arial", color: "F0E6D4" });
 
         for (const r of tallies.ranked) {
           const s = pptx.addSlide();
@@ -388,20 +495,37 @@ const PEOPLE = {"masayuki-akada": "Masayuki (Marty) Akada", "jake-burrows": "Jak
       function runTally() {
         const rows = extractRows(document.getElementById("rows").value);
         if (!rows.length) {
-          document.getElementById("status").textContent = "No ballot rows found — paste csv_row lines or upload files.";
+          document.getElementById("status").textContent = "No anonymous ballot rows found — paste ballot csv_row lines or upload files.";
           return;
         }
-        // Normalize textarea to clean rows for clarity
         document.getElementById("rows").value = rows.map((c) => c.join(",")).join("\n");
         tallies = tally(rows);
-        document.getElementById("status").textContent = `Tallied ${tallies.ballotCount} ballot(s).`;
+        document.getElementById("status").textContent = `Tallied ${tallies.ballotCount} anonymous ballot(s).`;
         document.getElementById("toolbar").hidden = false;
         document.getElementById("overviewBlock").hidden = false;
         renderOverview(tallies);
         renderSlide();
       }
 
+      function runMissing() {
+        const checkins = extractCheckIns(document.getElementById("checkins").value);
+        if (!checkins.length) {
+          document.getElementById("checkinStatus").textContent = "No check-ins found yet — paste check-in emails or load from this browser.";
+          // Still show full roster as not voted
+          renderMissing([]);
+          document.getElementById("checkinStatus").textContent =
+            "No check-ins loaded — showing full roster as not yet voted.";
+          return;
+        }
+        document.getElementById("checkins").value = checkins
+          .map((c) => [c.submittedAt || new Date().toISOString(), c.voterId, c.voterCode, "checkin"].join(","))
+          .join("\n");
+        document.getElementById("checkinStatus").textContent = `Loaded ${checkins.length} check-in(s).`;
+        renderMissing(checkins);
+      }
+
       document.getElementById("tally").onclick = runTally;
+      document.getElementById("scanMissing").onclick = runMissing;
       document.getElementById("present").onclick = () => { slideIndex = 0; enterPresent(); };
       document.getElementById("exitPresent").onclick = exitPresent;
       document.getElementById("exportPpt").onclick = exportPpt;
@@ -428,6 +552,22 @@ const PEOPLE = {"masayuki-akada": "Masayuki (Marty) Akada", "jake-burrows": "Jak
         }
       };
 
+      document.getElementById("loadCheckins").onclick = () => {
+        try {
+          const raw = localStorage.getItem(CHECKIN_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(list) || !list.length) {
+            document.getElementById("checkinStatus").textContent = "No local check-ins in this browser.";
+            return;
+          }
+          document.getElementById("checkins").value = list.map((e) => e.csvRow || [e.submittedAt, e.voterId, e.voterCode, "checkin"].join(",")).filter(Boolean).join("\n");
+          document.getElementById("checkinStatus").textContent = `Loaded ${list.length} local check-in(s).`;
+          runMissing();
+        } catch (err) {
+          document.getElementById("checkinStatus").textContent = String(err);
+        }
+      };
+
       document.getElementById("file").onchange = async (e) => {
         const files = [...(e.target.files || [])];
         if (!files.length) return;
@@ -436,6 +576,16 @@ const PEOPLE = {"masayuki-akada": "Masayuki (Marty) Akada", "jake-burrows": "Jak
         document.getElementById("rows").value = [existing, ...texts].filter(Boolean).join("\n");
         document.getElementById("status").textContent = `Loaded ${files.length} file(s).`;
         runTally();
+      };
+
+      document.getElementById("checkinFile").onchange = async (e) => {
+        const files = [...(e.target.files || [])];
+        if (!files.length) return;
+        const texts = await Promise.all(files.map((f) => f.text()));
+        const existing = document.getElementById("checkins").value.trim();
+        document.getElementById("checkins").value = [existing, ...texts].filter(Boolean).join("\n");
+        document.getElementById("checkinStatus").textContent = `Loaded ${files.length} check-in file(s).`;
+        runMissing();
       };
 
       window.addEventListener("keydown", (e) => {

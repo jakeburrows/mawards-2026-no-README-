@@ -4,7 +4,10 @@ import type { Lang } from "../i18n";
 const DRAFT_KEY = "mawards-2026-ballot-draft";
 const SUBMITTED_KEY = "mawards-2026-submitted-voters";
 const DEVICE_VOTED_KEY = "mawards-2026-device-voted";
+/** Anonymous vote rows only — no voter identity. */
 const LOG_KEY = "mawards-2026-ballot-log";
+/** Participation check-ins — voter identity only, no vote choices. */
+const CHECKIN_KEY = "mawards-2026-checkins";
 const COOKIE = "mawards2026_voted";
 const DEVICE_COOKIE = "mawards2026_device";
 
@@ -18,12 +21,20 @@ export type BallotDraft = {
   savedAt: string;
 };
 
+/** Anonymous ballot — must not include voterId. */
 export type BallotLogEntry = {
   submittedAt: string;
-  voterId: string;
+  ballotId: string;
   lang: string;
   votes: Record<string, string>;
   shoutouts: ShoutoutDraft[];
+  csvRow: string;
+};
+
+export type CheckInEntry = {
+  submittedAt: string;
+  voterId: string;
+  voterCode: string;
   csvRow: string;
 };
 
@@ -89,16 +100,20 @@ export function markSubmitted(voterId: string): void {
   const list = [...set];
   localStorage.setItem(SUBMITTED_KEY, JSON.stringify(list));
   localStorage.setItem(DEVICE_VOTED_KEY, "1");
-  // Mirror into cookies so a casual localStorage clear still blocks re-entry.
   const maxAge = 60 * 60 * 24 * 60;
   document.cookie = `${COOKIE}=${encodeURIComponent(list.join(","))};path=/;max-age=${maxAge};SameSite=Lax`;
   document.cookie = `${DEVICE_COOKIE}=1;path=/;max-age=${maxAge};SameSite=Lax`;
 }
 
+export function listSubmittedVoters(): string[] {
+  return listSubmitted();
+}
+
 function listSubmitted(): string[] {
   const fromLs = readIdList(localStorage.getItem(SUBMITTED_KEY));
   const fromCookie = readIdList(cookieValue(COOKIE));
-  return [...new Set([...fromLs, ...fromCookie])];
+  const fromCheckins = loadCheckIns().map((c) => c.voterId);
+  return [...new Set([...fromLs, ...fromCookie, ...fromCheckins])];
 }
 
 function readIdList(raw: string | null): string[] {
@@ -136,9 +151,14 @@ function cookieValue(name: string): string | null {
   return match ? match.slice(name.length + 1) : null;
 }
 
-export function buildCsvRow(input: {
+function csvEscape(v: string): string {
+  return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+}
+
+/** Anonymous vote row — no voter identity. */
+export function buildAnonCsvRow(input: {
   submittedAt: string;
-  voterId: string;
+  ballotId: string;
   lang: string;
   votes: Record<string, string>;
   shoutouts: ShoutoutDraft[];
@@ -149,15 +169,23 @@ export function buildCsvRow(input: {
     .join(" | ");
   return [
     input.submittedAt,
-    input.voterId,
+    input.ballotId,
     input.lang,
     ...CATEGORIES.map((c) => input.votes[c.id] ?? ""),
     shoutouts,
   ]
-    .map((v) => {
-      const s = String(v);
-      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-    })
+    .map((v) => csvEscape(String(v)))
+    .join(",");
+}
+
+/** Participation-only row — no vote choices. */
+export function buildCheckInCsvRow(input: {
+  submittedAt: string;
+  voterId: string;
+  voterCode: string;
+}): string {
+  return [input.submittedAt, input.voterId, input.voterCode, "checkin"]
+    .map((v) => csvEscape(String(v)))
     .join(",");
 }
 
@@ -173,6 +201,30 @@ export function loadBallotLog(): BallotLogEntry[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? (parsed as BallotLogEntry[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function appendCheckIn(entry: CheckInEntry): void {
+  const list = loadCheckIns();
+  if (list.some((c) => c.voterId === entry.voterId)) {
+    // Keep latest timestamp for this voter
+    const next = list.filter((c) => c.voterId !== entry.voterId);
+    next.push(entry);
+    localStorage.setItem(CHECKIN_KEY, JSON.stringify(next));
+    return;
+  }
+  list.push(entry);
+  localStorage.setItem(CHECKIN_KEY, JSON.stringify(list));
+}
+
+export function loadCheckIns(): CheckInEntry[] {
+  try {
+    const raw = localStorage.getItem(CHECKIN_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as CheckInEntry[]) : [];
   } catch {
     return [];
   }
