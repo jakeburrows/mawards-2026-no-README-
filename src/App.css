@@ -164,12 +164,11 @@
 .brand {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(2.2rem, 5.5vw, 4rem);
+  font-size: clamp(2rem, 4.6vw, 3.2rem);
   letter-spacing: -0.03em;
   line-height: 0.95;
   margin: 0 0 1rem;
   max-width: 100%;
-  white-space: nowrap;
 }
 
 .brand.compact {
@@ -178,7 +177,14 @@
 }
 
 .brand span {
+  display: block;
   color: var(--gold);
+  margin-top: 0.12em;
+}
+
+.brand.compact span {
+  display: inline;
+  margin-top: 0;
 }
 
 .hero h1 {
