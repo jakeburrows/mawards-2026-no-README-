@@ -45,7 +45,7 @@ const FILES: { name: string; landscape: boolean }[] = [
   { name: "tk-hw26-costume-group-b.jpg", landscape: true },
   { name: "tk-hw26-costume-group-c.jpg", landscape: false },
   { name: "tk-hw26-costume-group-d.jpg", landscape: false },
-  { name: "tk-hw26-apron-hall.jpg", landscape: false },
+  { name: "tk-hw26-apron-hall.jpg", landscape: true },
   { name: "tk-hw26-monsters-a.jpg", landscape: false },
   { name: "tk-hw26-monsters-b.jpg", landscape: false },
 ];
