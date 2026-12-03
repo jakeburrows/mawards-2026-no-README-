@@ -3,6 +3,7 @@ import { CATEGORIES, SHOUTOUT_CHIPS_EN, SHOUTOUT_CHIPS_JP } from "./data/categor
 import { DEFAULT_VOTE_PASSWORD, isVotingOpen, VOTING_CLOSES_AT } from "./data/config";
 import { PEOPLE, peopleForCategory } from "./data/people";
 import { PersonSelect } from "./components/PersonSelect";
+import { PhotoSlideshow } from "./components/PhotoSlideshow";
 import { submitBallot } from "./lib/submitBallot";
 import { t, type Lang } from "./i18n";
 import "./App.css";
@@ -12,24 +13,33 @@ type Shoutout = { personId: string; note: string };
 type Phase = "gate" | "ballot" | "done";
 
 const BASE = import.meta.env.BASE_URL;
+
+/** Confirmed 2026 photos only (MarkeZine Day Autumn 2026 + 2026 brand campaign). */
 const PHOTO = {
-  /** Cool sunglasses team Japan group — hero */
-  hero: `${BASE}photos/hero-team.jpg`,
-  /** Full office thank-you group */
-  group: `${BASE}photos/tokyo-hero.jpg`,
-  collage: `${BASE}photos/tokyo-collage.jpg`,
-  cool: `${BASE}photos/tokyo-cool.jpg`,
-  snow: `${BASE}photos/side-snow.jpg`,
-  party: `${BASE}photos/side-party.jpg`,
-  fuji: `${BASE}photos/side-fuji.jpg`,
+  hall: `${BASE}photos/mz-2026-hall.jpg`,
+  foyer: `${BASE}photos/mz-2026-foyer.jpg`,
+  crowd: `${BASE}photos/mz-2026-crowd.jpg`,
+  queue: `${BASE}photos/mz-2026-queue.jpg`,
+  timesSquare: `${BASE}photos/mw-2026-times-square.jpg`,
+  nasdaq: `${BASE}photos/mw-2026-nasdaq.jpg`,
 } as const;
 
+const HERO_SLIDES = [
+  PHOTO.timesSquare,
+  PHOTO.hall,
+  PHOTO.foyer,
+  PHOTO.crowd,
+] as const;
+
+const LEFT_RAIL = [PHOTO.foyer, PHOTO.queue, PHOTO.hall] as const;
+const RIGHT_RAIL = [PHOTO.crowd, PHOTO.nasdaq, PHOTO.timesSquare] as const;
+
 const SIDEBAR_PHOTOS = [
-  PHOTO.snow,
-  PHOTO.party,
-  PHOTO.fuji,
-  PHOTO.group,
-  PHOTO.collage,
+  PHOTO.foyer,
+  PHOTO.hall,
+  PHOTO.crowd,
+  PHOTO.queue,
+  PHOTO.timesSquare,
 ] as const;
 
 function initialVotes(): Record<string, string> {
@@ -182,14 +192,12 @@ export default function App() {
           </div>
           <div className="hero-plane" aria-hidden="true">
             <div className="hero-photo-frame">
-              <img
-                className="hero-photo"
-                src={PHOTO.hero}
-                alt=""
-                width={1600}
-                height={900}
+              <PhotoSlideshow
+                photos={HERO_SLIDES}
+                className="hero-slideshow"
+                imgClassName="hero-photo"
               />
-              <p className="hero-photo-caption">Tokyo office</p>
+              <p className="hero-photo-caption">2026</p>
             </div>
           </div>
         </main>
@@ -204,9 +212,19 @@ export default function App() {
       ) : (
         <main className="ballot">
           <aside className="ballot-rail left" aria-hidden="true">
-            <img src={PHOTO.group} alt="" />
-            <img src={PHOTO.snow} alt="" />
-            <img src={PHOTO.party} alt="" />
+            {LEFT_RAIL.map((src, i) => (
+              <PhotoSlideshow
+                key={`left-${i}`}
+                photos={[
+                  src,
+                  SIDEBAR_PHOTOS[(i + 2) % SIDEBAR_PHOTOS.length],
+                  SIDEBAR_PHOTOS[(i + 4) % SIDEBAR_PHOTOS.length],
+                ]}
+                intervalMs={4800 + i * 700}
+                className="rail-slideshow"
+                imgClassName="rail-photo"
+              />
+            ))}
           </aside>
 
           <div className="ballot-core">
@@ -374,9 +392,19 @@ export default function App() {
           </div>
 
           <aside className="ballot-rail right" aria-hidden="true">
-            <img src={PHOTO.collage} alt="" />
-            <img src={PHOTO.fuji} alt="" />
-            <img src={PHOTO.hero} alt="" />
+            {RIGHT_RAIL.map((src, i) => (
+              <PhotoSlideshow
+                key={`right-${i}`}
+                photos={[
+                  src,
+                  SIDEBAR_PHOTOS[(i + 1) % SIDEBAR_PHOTOS.length],
+                  SIDEBAR_PHOTOS[(i + 3) % SIDEBAR_PHOTOS.length],
+                ]}
+                intervalMs={5200 + i * 650}
+                className="rail-slideshow"
+                imgClassName="rail-photo"
+              />
+            ))}
           </aside>
         </main>
       )}
