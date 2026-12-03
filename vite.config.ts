@@ -1,8 +1,8 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// Project Pages URL: https://jakeburrows.github.io/mawards-2026-no-README-/
+// Project Pages URL: https://jakeburrows.github.io/mawards-2026/
 export default defineConfig({
   plugins: [react()],
-  base: "/mawards-2026-no-README-/",
+  base: "/mawards-2026/",
 });

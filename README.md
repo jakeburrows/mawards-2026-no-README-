@@ -6,7 +6,7 @@ Bilingual (EN/JP) peer-voting app for Meltwater Tokyo — hosted on **GitHub Pag
 
 After Pages is enabled (Settings → Pages → Source: **GitHub Actions**):
 
-https://jakeburrows.github.io/mawards-2026-no-README-/
+https://jakeburrows.github.io/mawards-2026/
 
 Admin helper: `/admin.html`  
 Results slides: `/results.html`
