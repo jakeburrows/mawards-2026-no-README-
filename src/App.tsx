@@ -1,5 +1,10 @@
 import { useMemo, useState, useEffect } from "react";
-import { CATEGORIES, SHOUTOUT_CHIPS_EN, SHOUTOUT_CHIPS_JP } from "./data/categories";
+import {
+  CATEGORIES,
+  SHOUTOUT_CHIPS_EN,
+  SHOUTOUT_CHIPS_JP,
+  categoryTitle,
+} from "./data/categories";
 import { DEFAULT_VOTE_PASSWORD, isVotingOpen, VOTING_CLOSES_AT } from "./data/config";
 import { PEOPLE, peopleForCategory } from "./data/people";
 import { PersonSelect } from "./components/PersonSelect";
@@ -250,7 +255,10 @@ export default function App() {
                     <div className="cat-body">
                       <div className="cat-head">
                         <p className="cat-num">{String(cat.order).padStart(2, "0")}</p>
-                        <h2>{lang === "jp" ? cat.jp : cat.en}</h2>
+                        <h2>
+                          {cat.isNew ? <span className="cat-new">NEW</span> : null}
+                          {categoryTitle(cat)}
+                        </h2>
                         <p className="cat-desc">
                           {lang === "jp" ? cat.descriptionJp : cat.descriptionEn}
                         </p>
@@ -273,7 +281,9 @@ export default function App() {
 
               <section className="shoutouts">
                 <h2>{t("shoutoutsTitle", lang)}</h2>
-                <p className="hint">{t("shoutoutsHint", lang)}</p>
+                {t("shoutoutsHint", lang) ? (
+                  <p className="hint">{t("shoutoutsHint", lang)}</p>
+                ) : null}
                 {shoutouts.map((s, idx) => (
                   <div className="shoutout-row" key={idx}>
                     <label className="field-label">

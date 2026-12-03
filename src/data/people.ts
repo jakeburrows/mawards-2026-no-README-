@@ -309,7 +309,7 @@ export const PEOPLE: Person[] = [
     title: "Sr Business Development Representative",
     department: "BDR",
     isRookie: false,
-    alumniAwards: [{ categoryId: "sidekick", labelEn: "Super Hero Sidekick", labelJp: "スーパーヒーロー相棒" }],
+    alumniAwards: [{ categoryId: "sidekick", labelEn: "Super Hero Sidekick", labelJp: "ベスト相棒" }],
   },
   {
     id: "takumine-matsuo",
@@ -392,33 +392,40 @@ export const PEOPLE: Person[] = [
     isRookie: true,
   },
 
-  // SMB Client Success
+  // SMB CS
   {
     id: "shiori-masumitsu",
     name: "Shiori Masumitsu",
     title: "Sr Customer Success Manager",
-    department: "SMB Client Success",
+    department: "SMB CS",
     isRookie: false,
+    alumniAwards: [
+      {
+        categoryId: "client-excellence",
+        labelEn: "Client Excellence Award",
+        labelJp: "クライアントエクセレンス賞",
+      },
+    ],
   },
   {
     id: "lisa-igarashi",
     name: "Lisa Igarashi Vanderhoof",
     title: "Customer Success Manager",
-    department: "SMB Client Success",
+    department: "SMB CS",
     isRookie: false,
   },
   {
     id: "haruka-matsuzaki",
     name: "Haruka Matsuzaki",
     title: "Customer Success Manager",
-    department: "SMB Client Success",
+    department: "SMB CS",
     isRookie: false,
   },
   {
     id: "tomoya-maekawa",
     name: "Tomoya Maekawa",
     title: "Account Manager II",
-    department: "SMB Client Success",
+    department: "SMB CS",
     isRookie: true,
   },
 
@@ -462,7 +469,7 @@ export const PEOPLE: Person[] = [
     isRookie: false,
   },
 
-  // Central Functions / Talent / Collections
+  // Central Functions / Talent / Sales Ops (Collections)
   {
     id: "tomoka-aiyama",
     name: "Tomoka Aiyama",
@@ -488,14 +495,14 @@ export const PEOPLE: Person[] = [
     id: "makiko-tanaka",
     name: "Makiko Tanaka",
     title: "Collections Analyst",
-    department: "Collections",
+    department: "Central Functions",
     isRookie: false,
   },
   {
     id: "cristine-chan",
     name: "Cristine Chan",
     title: "Collections Analyst",
-    department: "Collections",
+    department: "Central Functions",
     isRookie: true,
   },
 ];
@@ -506,14 +513,13 @@ export const DEPARTMENT_ORDER = [
   "CA (MM/SMB Sales)",
   "Central Functions",
   "Client Insights",
-  "Collections",
   "CS",
   "ECS",
   "Enterprise Sales",
   "Implementation",
   "Management",
   "Renewals",
-  "SMB Client Success",
+  "SMB CS",
   "Talent Acquisition",
 ] as const;
 

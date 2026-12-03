@@ -9,6 +9,8 @@ export type Category = {
   descriptionJp: string;
   /** AI-generated badge for this question */
   image: string;
+  /** First year this award appears */
+  isNew?: boolean;
   /** If true, nominee dropdown is limited to 2026 rookies */
   rookiesOnly?: boolean;
 };
@@ -20,9 +22,9 @@ export const CATEGORIES: Category[] = [
     en: "Rookie of the Year",
     jp: "ルーキー・オブ・ザ・イヤー",
     descriptionEn:
-      "Who joined Meltwater Tokyo in calendar year 2026 and already made a real impact — learning fast, contributing, and becoming part of the team?",
+      "Who joined Meltwater Tokyo in 2026 and already made a real impact — ramping fast and contributing as part of the team?",
     descriptionJp:
-      "2026年に入社し、すでに大きなインパクトを出している人。キャッチアップが早く、貢献し、チームの一員として活躍しているルーキーは誰？",
+      "2026年に入社し、すでに大きなインパクトを出している人。いち早くキャッチアップし、チームの一員として活躍しているルーキーは誰？",
     image: `${BASE}photos/categories/rookie.jpg`,
     rookiesOnly: true,
   },
@@ -36,6 +38,7 @@ export const CATEGORIES: Category[] = [
     descriptionJp:
       "この1年でいちばん成長した人。スキル・自信・オーナーシップ・成果など、以前と比べて明らかに一段上がったと感じる人は誰？",
     image: `${BASE}photos/categories/most-improved.jpg`,
+    isNew: true,
   },
   {
     id: "client-excellence",
@@ -45,7 +48,7 @@ export const CATEGORIES: Category[] = [
     descriptionEn:
       "Who delivered outstanding client work this year — trust, care, results, and making clients feel genuinely looked after?",
     descriptionJp:
-      "お客様対応・成果がすばらしい人。信頼関係、丁寧さ、結果、そしてクライアントに「大切にされている」と感じてもらえた人は誰？",
+      "お客様対応・成果がすばらしい人。信頼関係・丁寧な対応・成果を通じて、お客様に「大切にされている」と感じてもらえた人は誰？",
     image: `${BASE}photos/categories/client-excellence.jpg`,
   },
   {
@@ -56,14 +59,14 @@ export const CATEGORIES: Category[] = [
     descriptionEn:
       "Who showed leadership this year — guiding others, setting direction, raising the bar — whether or not “manager” is in their title?",
     descriptionJp:
-      "肩書きに関係なく、周りを導き・方向性を示し・基準を上げるリーダーシップを発揮した人は誰？",
+      "肩書きに関係なく、周りを導き、方向性を示し、チームの基準を引き上げた人は誰？",
     image: `${BASE}photos/categories/emerging-leader.jpg`,
   },
   {
     id: "sidekick",
     order: 5,
     en: "Super Hero Sidekick",
-    jp: "スーパーヒーロー相棒賞",
+    jp: "ベスト相棒賞",
     descriptionEn:
       "Who was the ultimate supporting partner — the person who made someone else’s win possible through backup, coordination, and reliability?",
     descriptionJp:
@@ -89,8 +92,9 @@ export const CATEGORIES: Category[] = [
     descriptionEn:
       "Who ruled the office ping pong table this year — skill, competitiveness, or just making every match legendary?",
     descriptionJp:
-      "オフィス卓球台の覇者。強さでも、熱量でも、試合を伝説にする面白さでも。卓球といえばこの人、は誰？",
+      "オフィス卓球台の覇者。強さでも、熱量でも、試合を伝説にする面白さでも。「卓球といえばこの人」は誰？",
     image: `${BASE}photos/categories/ping-pong.jpg`,
+    isNew: true,
   },
   {
     id: "whph",
@@ -111,8 +115,9 @@ export const CATEGORIES: Category[] = [
     descriptionEn:
       "Who came through in a pinch — the person who delivered when the stakes were high, time was short, or everything almost went sideways?",
     descriptionJp:
-      "一番必要なピンチで決めてくれた人。締切直前、トラブル、大一番など、いざという時に頼りになったクラッチな人は誰？",
+      "ここ一番の場面で決めてくれた人。締切直前、トラブル、大一番など、いざという時に頼りになった人は誰？",
     image: `${BASE}photos/categories/clutch.jpg`,
+    isNew: true,
   },
   {
     id: "emoji",
@@ -122,8 +127,9 @@ export const CATEGORIES: Category[] = [
     descriptionEn:
       "Who has the best Slack emoji game — perfect reactions, legendary custom energy, or comedy timing that makes threads better?",
     descriptionJp:
-      "Slack絵文字の達人。反応のうまさ、カスタム絵文字、スレを明るくするセンス。絵文字といえばこの人、は誰？",
+      "Slack絵文字の達人。反応のうまさ、カスタム絵文字、スレを明るくするセンス。「絵文字といえばこの人」は誰？",
     image: `${BASE}photos/categories/emoji.jpg`,
+    isNew: true,
   },
   {
     id: "calendar-ghost",
@@ -133,10 +139,16 @@ export const CATEGORIES: Category[] = [
     descriptionEn:
       "Who mysteriously never hits Accept / Decline on calendar invites? (Fun category — vote with love, not rage.)",
     descriptionJp:
-      "カレンダー招待に返信しない人（ネタ枠）。愛を込めて投票してください。怒りはなしで！",
+      "カレンダー招待に返信しない人（ネタ枠）。愛を込めて投票してください（怒りはなしで！）",
     image: `${BASE}photos/categories/calendar-ghost.jpg`,
+    isNew: true,
   },
 ];
+
+/** Bilingual award title shown in either language UI */
+export function categoryTitle(cat: Category): string {
+  return `${cat.en} ｜ ${cat.jp}`;
+}
 
 export const SHOUTOUT_CHIPS_EN = [
   "🙌 Always has my back",
