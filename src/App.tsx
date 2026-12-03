@@ -5,11 +5,23 @@ import {
   SHOUTOUT_CHIPS_JP,
   categoryTitle,
 } from "./data/categories";
-import { DEFAULT_VOTE_PASSWORD, isVotingOpen, VOTING_CLOSES_AT } from "./data/config";
+import {
+  DEFAULT_VOTE_PASSWORD,
+  REVOTE_PASSWORD,
+  isVotingOpen,
+  VOTING_CLOSES_AT,
+} from "./data/config";
 import { PEOPLE, peopleForCategory } from "./data/people";
 import { PersonSelect } from "./components/PersonSelect";
 import { PhotoSlideshow } from "./components/PhotoSlideshow";
 import { photoChunk, railPhotos } from "./data/photos";
+import {
+  clearDraft,
+  hasSubmitted,
+  loadDraft,
+  markSubmitted,
+  saveDraft,
+} from "./lib/ballotStorage";
 import { submitBallot } from "./lib/submitBallot";
 import { t, type Lang } from "./i18n";
 import "./App.css";
@@ -28,18 +40,27 @@ function initialVotes(): Record<string, string> {
 }
 
 export default function App() {
+  const draft = typeof window !== "undefined" ? loadDraft() : null;
+
   const [lang, setLang] = useState<Lang>(() =>
-    typeof navigator !== "undefined" && navigator.language.startsWith("ja")
+    draft?.lang ??
+    (typeof navigator !== "undefined" && navigator.language.startsWith("ja")
       ? "jp"
-      : "en",
+      : "en"),
   );
   const [phase, setPhase] = useState<Phase>("gate");
   const [password, setPassword] = useState("");
+  const [revotePassword, setRevotePassword] = useState("");
   const [gateError, setGateError] = useState("");
-  const [voterId, setVoterId] = useState("");
-  const [votes, setVotes] = useState<Record<string, string>>(initialVotes);
-  const [shoutouts, setShoutouts] = useState<Shoutout[]>([]);
+  const [voterId, setVoterId] = useState(draft?.voterId ?? "");
+  const [votes, setVotes] = useState<Record<string, string>>(
+    () => draft?.votes ?? initialVotes(),
+  );
+  const [shoutouts, setShoutouts] = useState<Shoutout[]>(
+    () => draft?.shoutouts ?? [],
+  );
   const [submitError, setSubmitError] = useState("");
+  const [draftNotice, setDraftNotice] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [open, setOpen] = useState(isVotingOpen());
 
@@ -63,10 +84,14 @@ export default function App() {
     [voterId],
   );
 
+  const alreadyVoted = Boolean(voterId) && hasSubmitted(voterId);
+
   function unlock(e: React.FormEvent) {
     e.preventDefault();
-    if (password.trim() === DEFAULT_VOTE_PASSWORD) {
+    const entered = password.trim();
+    if (entered === DEFAULT_VOTE_PASSWORD || entered === REVOTE_PASSWORD) {
       setGateError("");
+      if (entered === REVOTE_PASSWORD) setRevotePassword(REVOTE_PASSWORD);
       setPhase("ballot");
     } else {
       setGateError(t("badPassword", lang));
@@ -76,11 +101,18 @@ export default function App() {
   function setVote(categoryId: string, personId: string) {
     setVotes((prev) => ({ ...prev, [categoryId]: personId }));
     setSubmitError("");
+    setDraftNotice("");
   }
 
   function addShoutout() {
     if (shoutouts.length >= 3) return;
     setShoutouts((s) => [...s, { personId: "", note: "" }]);
+    setDraftNotice("");
+  }
+
+  function persistDraft() {
+    saveDraft({ voterId, votes, shoutouts, lang });
+    setDraftNotice(t("draftSaved", lang));
   }
 
   async function submit(e: React.FormEvent) {
@@ -96,6 +128,11 @@ export default function App() {
       }
     }
 
+    if (hasSubmitted(voterId) && revotePassword.trim() !== REVOTE_PASSWORD) {
+      setSubmitError(t("alreadyVoted", lang));
+      return;
+    }
+
     setSubmitting(true);
     setSubmitError("");
     try {
@@ -105,6 +142,8 @@ export default function App() {
         shoutouts: shoutouts.filter((s) => s.personId),
         lang,
       });
+      markSubmitted(voterId);
+      clearDraft();
       setPhase("done");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "";
@@ -155,11 +194,7 @@ export default function App() {
               {t("brand", lang)} <span>{t("year", lang)}</span>
             </p>
             <h1 className="reveal delay-1">{t("tagline", lang)}</h1>
-            <p className="lede reveal delay-2">
-              {lang === "en"
-                ? "Tokyo office peer awards — one ballot, eleven categories, zero self-votes."
-                : "東京オフィスのピア賞。11カテゴリ、自分への投票なし。"}
-            </p>
+            <p className="lede reveal delay-2">{t("heroLede", lang)}</p>
             <form className="gate reveal delay-3" onSubmit={unlock}>
               <label>
                 <span>{t("passwordTitle", lang)}</span>
@@ -230,7 +265,11 @@ export default function App() {
                   <span>{t("yourName", lang)}</span>
                   <select
                     value={voterId}
-                    onChange={(e) => setVoterId(e.target.value)}
+                    onChange={(e) => {
+                      setVoterId(e.target.value);
+                      setSubmitError("");
+                      setDraftNotice("");
+                    }}
                     required
                   >
                     <option value="">{t("selectPerson", lang)}</option>
@@ -241,6 +280,22 @@ export default function App() {
                     ))}
                   </select>
                 </label>
+                {alreadyVoted ? (
+                  <label className="field-label">
+                    <span>{t("revotePasswordTitle", lang)}</span>
+                    <input
+                      type="password"
+                      autoComplete="off"
+                      value={revotePassword}
+                      onChange={(e) => {
+                        setRevotePassword(e.target.value);
+                        setSubmitError("");
+                      }}
+                      placeholder={t("passwordPlaceholder", lang)}
+                    />
+                    <span className="hint">{t("revotePasswordHint", lang)}</span>
+                  </label>
+                ) : null}
               </section>
 
               {CATEGORIES.map((cat) => (
@@ -254,7 +309,9 @@ export default function App() {
                     />
                     <div className="cat-body">
                       <div className="cat-head">
-                        <p className="cat-num">{String(cat.order).padStart(2, "0")}</p>
+                        <p className="cat-num">
+                          {String(cat.order).padStart(2, "0")}
+                        </p>
                         <h2>
                           {cat.isNew ? <span className="cat-new">NEW</span> : null}
                           {categoryTitle(cat)}
@@ -294,6 +351,7 @@ export default function App() {
                           const next = [...shoutouts];
                           next[idx] = { ...next[idx], personId: e.target.value };
                           setShoutouts(next);
+                          setDraftNotice("");
                         }}
                       >
                         <option value="">{t("selectNominee", lang)}</option>
@@ -315,6 +373,7 @@ export default function App() {
                           const next = [...shoutouts];
                           next[idx] = { ...next[idx], note: e.target.value };
                           setShoutouts(next);
+                          setDraftNotice("");
                         }}
                       />
                     </label>
@@ -328,6 +387,7 @@ export default function App() {
                             const next = [...shoutouts];
                             next[idx] = { ...next[idx], note: chip };
                             setShoutouts(next);
+                            setDraftNotice("");
                           }}
                         >
                           {chip}
@@ -337,9 +397,10 @@ export default function App() {
                     <button
                       type="button"
                       className="linkish"
-                      onClick={() =>
-                        setShoutouts((list) => list.filter((_, i) => i !== idx))
-                      }
+                      onClick={() => {
+                        setShoutouts((list) => list.filter((_, i) => i !== idx));
+                        setDraftNotice("");
+                      }}
                     >
                       {t("remove", lang)}
                     </button>
@@ -353,11 +414,21 @@ export default function App() {
               </section>
 
               {submitError ? <p className="error">{submitError}</p> : null}
+              {draftNotice ? <p className="draft-notice">{draftNotice}</p> : null}
 
               <div className="submit-bar">
-                <button type="submit" className="cta" disabled={submitting}>
-                  {submitting ? t("submitting", lang) : t("submit", lang)}
-                </button>
+                <div className="submit-actions">
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={persistDraft}
+                  >
+                    {t("saveDraft", lang)}
+                  </button>
+                  <button type="submit" className="cta" disabled={submitting}>
+                    {submitting ? t("submitting", lang) : t("submit", lang)}
+                  </button>
+                </div>
                 <p className="hint">
                   {t("closes", lang)} ·{" "}
                   {VOTING_CLOSES_AT.toLocaleString(

@@ -4,24 +4,28 @@ const copy = {
   brand: { en: "M|AWARDS", jp: "M|AWARDS" },
   year: { en: "2026", jp: "2026" },
   tagline: {
-    en: "Peer shout-outs that make someone’s year a little brighter.",
-    jp: "あなたの一票で、今年のオフィスの“伝説”が決まります。",
+    en: "Celebrate the people who made this year a little brighter.",
+    jp: "あなたの一票が、今年の東京オフィスの「伝説」を決める。",
+  },
+  heroLede: {
+    en: "The Tokyo office peer awards: one ballot, 11 categories, and no voting for yourself.",
+    jp: "東京オフィスのメンバー同士で贈るアワードです。全11部門、自分への投票はできません。",
   },
   langToggle: { en: "日本語", jp: "English" },
   passwordTitle: { en: "Office password", jp: "オフィスパスワード" },
   passwordHint: {
-    en: "Same password for everyone — honor system.",
-    jp: "全員共通のパスワードです（オナーシステム）。",
+    en: "Everyone uses the same password, so we're trusting you to play fair.",
+    jp: "パスワードは全員共通です。良識ある投票をお願いします！",
   },
   passwordPlaceholder: { en: "Enter password", jp: "パスワードを入力" },
-  enter: { en: "Enter the awards", jp: "投票をはじめる" },
+  enter: { en: "Start voting", jp: "投票をはじめる" },
   badPassword: { en: "Nope — try again.", jp: "パスワードが違います。" },
   closedTitle: { en: "Voting is closed", jp: "投票は終了しました" },
   closedBody: {
     en: "Thanks for making someone’s year brighter. Results coming soon.",
     jp: "ご投票ありがとうございました。結果発表をお楽しみに。",
   },
-  closes: { en: "Closes Dec 11 (JST)", jp: "締切：12月11日（JST）" },
+  closes: { en: "Voting closes Dec 11 (JST)", jp: "締切：12月11日（JST）" },
   whoYou: { en: "Your name", jp: "お名前" },
   whoYouHint: {
     en: "Used only to prevent voting for yourself. Answers stay anonymous.",
@@ -59,6 +63,11 @@ const copy = {
   progress: { en: "Answered", jp: "回答済み" },
   submit: { en: "Submit my votes", jp: "投票を送信" },
   submitting: { en: "Sending…", jp: "送信中…" },
+  saveDraft: { en: "Save draft", jp: "下書きを保存" },
+  draftSaved: {
+    en: "Draft saved on this device — safe to refresh.",
+    jp: "この端末に下書きを保存しました。リロードしても消えません。",
+  },
   required: {
     en: "Pick someone for every category (and yourself).",
     jp: "すべてのカテゴリと「あなた」を選んでください。",
@@ -66,6 +75,18 @@ const copy = {
   selfVote: {
     en: "You can’t vote for yourself — pick someone else.",
     jp: "自分への投票はできません。別の人を選んでください。",
+  },
+  alreadyVoted: {
+    en: "This person already submitted on this device. Use the revote password to submit again.",
+    jp: "この方はすでにこの端末から投票済みです。再投票パスワードで再送信できます。",
+  },
+  revotePasswordTitle: {
+    en: "Revote password",
+    jp: "再投票パスワード",
+  },
+  revotePasswordHint: {
+    en: "Only needed if you already voted and need to submit again.",
+    jp: "すでに投票済みで再送信が必要な場合のみ入力してください。",
   },
   successTitle: { en: "Ballot locked in", jp: "投票完了！" },
   successBody: {
