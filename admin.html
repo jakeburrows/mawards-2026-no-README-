@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>M|AWARDS 2026 Admin</title>
+    <style>
+      :root {
+        font-family: "Outfit", system-ui, sans-serif;
+        color: #f3eee4;
+        background: #081510;
+      }
+      body {
+        max-width: 860px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      h1, h2 {
+        font-family: Syne, sans-serif;
+      }
+      textarea,
+      button {
+        font: inherit;
+        padding: 0.65rem 0.85rem;
+        border-radius: 10px;
+        border: 1px solid rgba(243, 238, 228, 0.2);
+        background: #10241c;
+        color: inherit;
+      }
+      textarea {
+        width: 100%;
+        min-height: 140px;
+        box-sizing: border-box;
+      }
+      button {
+        background: #e2c15a;
+        color: #1a1408;
+        border: 0;
+        font-weight: 700;
+        cursor: pointer;
+        margin-top: 0.6rem;
+        margin-right: 0.5rem;
+      }
+      button.secondary {
+        background: transparent;
+        color: #f3eee4;
+        border: 1px solid rgba(243, 238, 228, 0.25);
+      }
+      .muted {
+        color: #c9c0ae;
+      }
+      code {
+        background: #10241c;
+        padding: 0.1rem 0.35rem;
+        border-radius: 6px;
+      }
+      pre {
+        white-space: pre-wrap;
+        background: #10241c;
+        padding: 1rem;
+        border-radius: 12px;
+        overflow: auto;
+      }
+      .panel {
+        border: 1px solid rgba(243, 238, 228, 0.15);
+        border-radius: 14px;
+        padding: 1rem 1.1rem 1.2rem;
+        margin: 1.25rem 0;
+        background: rgba(16, 36, 28, 0.65);
+      }
+      .missing-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 0.5rem;
+        margin-top: 0.75rem;
+      }
+      .missing-item {
+        border: 1px solid rgba(243, 238, 228, 0.15);
+        border-radius: 10px;
+        padding: 0.55rem 0.7rem;
+        background: #0c1c16;
+      }
+      .missing-item .code { color: #e2c15a; font-weight: 800; }
+      .missing-item .name { font-weight: 600; }
+      .missing-item .dept { color: #c9c0ae; font-size: 0.9rem; }
+      a { color: #e2c15a; }
+    </style>
+  </head>
+  <body>
+    <h1>M|AWARDS 2026 Admin</h1>
+    <p class="muted">
+      Visualize winners for the night deck:
+      <a href="./results.html">Open results slides →</a>
+    </p>
+    <p class="muted">
+      Each vote sends <strong>two</strong> FormSubmit emails to
+      <code>jake.burrows@meltwater.com</code>:
+    </p>
+    <ul class="muted">
+      <li><strong>Check-in</strong> — voter ID only (<code>MW-##</code>) for participation tracking</li>
+      <li><strong>Anonymous ballot</strong> — award choices with a random ballot ID (no voter name)</li>
+    </ul>
+    <p class="muted">
+      First-time email setup: open the FormSubmit confirmation mail and click
+      <strong>Activate</strong>.
+    </p>
+
+    <div class="panel">
+      <h2>Anonymous ballots → CSV</h2>
+      <p class="muted">
+        Local anonymous log on this browser:
+        <strong id="logCount">0</strong> ballot(s)
+        <button id="loadLog" type="button" class="secondary">Load from this browser</button>
+      </p>
+      <label class="muted" for="rows">Paste anonymous ballot csv_row lines</label>
+      <textarea id="rows" placeholder="2026-12-03T...,uuid,en,nominee-id,..."></textarea>
+      <button id="build" type="button">Download anonymous votes CSV</button>
+      <pre id="out">Waiting…</pre>
+    </div>
+
+    <div class="panel">
+      <h2>Who hasn’t voted</h2>
+      <p class="muted">
+        Local check-ins:
+        <strong id="checkinCount">0</strong>
+        <button id="loadCheckins" type="button" class="secondary">Load check-ins</button>
+        <button id="showRoster" type="button" class="secondary">Show full voter ID roster</button>
+      </p>
+      <label class="muted" for="checkins">Paste check-in emails / csv rows</label>
+      <textarea id="checkins" placeholder="submittedAt,voterId,MW-01,checkin"></textarea>
+      <button id="scanMissing" type="button">Show who hasn’t voted</button>
+      <p class="muted" id="participationSummary"></p>
+      <div class="missing-grid" id="missingList"></div>
+      <pre id="rosterOut" hidden></pre>
+    </div>
+
+    <script>
+      const ballotHeader =
+        "submittedAt,ballotId,lang,rookie,most-improved,client-excellence,emerging-leader,sidekick,culture-captain,whph,ai-innovator,fashionista,unsung-hero,office-contribution,shoutouts";
+      const LOG_KEY = "mawards-2026-ballot-log";
+      const CHECKIN_KEY = "mawards-2026-checkins";
+
+      // Keep in sync with alphabetical MW-## codes from people.ts
+      const ROSTER = [
+  {
+    "id": "agne-lew",
+    "name": "Agne Lew",
+    "department": "Talent Acquisition",
+    "code": "MW-01"
+  },
+  {
+    "id": "aimi-hatayama",
+    "name": "Aimi Hatayama",
+    "department": "Implementation",
+    "code": "MW-02"
+  },
+  {
+    "id": "airi-smith",
+    "name": "Airi Smith",
+    "department": "Central Functions",
+    "code": "MW-03"
+  },
+  {
+    "id": "akari-matsumoto",
+    "name": "Akari Matsumoto",
+    "department": "Central Functions",
+    "code": "MW-04"
+  },
+  {
+    "id": "anzu-kobayashi",
+    "name": "Anzu Kobayashi",
+    "department": "Central Functions",
+    "code": "MW-05"
+  },
+  {
+    "id": "aya-matsumoto",
+    "name": "Aya Matsumoto",
+    "department": "Client Insights",
+    "code": "MW-06"
+  },
+  {
+    "id": "ayumi-mantoku",
+    "name": "Ayumi Mantoku",
+    "department": "CA (MM/SMB Sales)",
+    "code": "MW-07"
+  },
+  {
+    "id": "chihiro-saito",
+    "name": "Chihiro Saito",
+    "department": "ES CS",
+    "code": "MW-08"
+  },
+  {
+    "id": "cristine-chan",
+    "name": "Cristine Chan",
+    "department": "Central Functions",
+    "code": "MW-09"
+  },
+  {
+    "id": "enika-liu",
+    "name": "Enika Liu",
+    "department": "ES CS",
+    "code": "MW-10"
+  },
+  {
+    "id": "gabriel-galvano",
+    "name": "Gabriel Pradipta David Galvano",
+    "department": "CA (MM/SMB Sales)",
+    "code": "MW-11"
+  },
+  {
+    "id": "hana-yoshida",
+    "name": "Hana Yoshida",
+    "department": "Implementation",
+    "code": "MW-12"
+  },
+  {
+    "id": "haruka-matsuzaki",
+    "name": "Haruka Matsuzaki",
+    "department": "SMB CS",
+    "code": "MW-13"
+  },
+  {
+    "id": "hay-yau",
+    "name": "Hay Yau",
+    "department": "Management",
+    "code": "MW-14"
+  },
+  {
+    "id": "hideki-takayama",
+    "name": "Hideki Takayama",
+    "department": "Enterprise Sales",
+    "code": "MW-15"
+  },
+  {
+    "id": "hiroyoshi-nakagawa",
+    "name": "Hiroyoshi Nakagawa",
+    "department": "Enterprise Sales",
+    "code": "MW-16"
+  },
+  {
+    "id": "ibuki-shima",
+    "name": "Ibuki Shima",
+    "department": "Renewals",
+    "code": "MW-17"
+  },
+  {
+    "id": "iyo-yamasaki",
+    "name": "Iyo Yamasaki",
+    "department": "Enterprise Sales",
+    "code": "MW-18"
+  },
+  {
+    "id": "jake-burrows",
+    "name": "Jake Burrows",
+    "department": "Management",
+    "code": "MW-19"
+  },
+  {
+    "id": "jieun-oh",
+    "name": "Jieun Oh",
+    "department": "Enterprise Sales",
+    "code": "MW-20"
+  },
+  {
+    "id": "joseph-latteri",
+    "name": "Joseph Latteri",
+    "department": "Management",
+    "code": "MW-21"
+  },
+  {
+    "id": "keiko-okada",
+    "name": "Keiko Okada",
+    "department": "Central Functions",
+    "code": "MW-22"
+  },
+  {
+    "id": "keiko-yamasaki",
+    "name": "Keiko Yamasaki",
+    "department": "Client Insights",
+    "code": "MW-23"
+  },
+  {
+    "id": "kozue-irei",
+    "name": "Kozue Irei",
+    "department": "ES CS",
+    "code": "MW-24"
+  },
+  {
+    "id": "kumpei-otsuka",
+    "name": "Kumpei Otsuka",
+    "department": "ES CS",
+    "code": "MW-25"
+  },
+  {
+    "id": "lisa-igarashi",
+    "name": "Lisa Igarashi Vanderhoof",
+    "department": "SMB CS",
+    "code": "MW-26"
+  },
+  {
+    "id": "lucy-li",
+    "name": "Lucy Li",
+    "department": "Central Functions",
+    "code": "MW-27"
+  },
+  {
+    "id": "makiko-tanaka",
+    "name": "Makiko Tanaka",
+    "department": "Central Functions",
+    "code": "MW-28"
+  },
+  {
+    "id": "mao-matsumoto",
+    "name": "Mao Matsumoto",
+    "department": "ES CS",
+    "code": "MW-29"
+  },
+  {
+    "id": "marco-cheng",
+    "name": "Marco Cheng",
+    "department": "Implementation",
+    "code": "MW-30"
+  },
+  {
+    "id": "masanori-uehara",
+    "name": "Masanori Uehara",
+    "department": "Enterprise Sales",
+    "code": "MW-31"
+  },
+  {
+    "id": "masayuki-akada",
+    "name": "Masayuki (Marty) Akada",
+    "department": "Management",
+    "code": "MW-32"
+  },
+  {
+    "id": "miki-hamakawa",
+    "name": "Miki Hamakawa",
+    "department": "ES CS",
+    "code": "MW-33"
+  },
+  {
+    "id": "miu-kawarasaki",
+    "name": "Miu Kawarasaki",
+    "department": "BDR",
+    "code": "MW-34"
+  },
+  {
+    "id": "momo-miyazaki",
+    "name": "Momo Miyazaki",
+    "department": "Enterprise Sales",
+    "code": "MW-35"
+  },
+  {
+    "id": "mone-sano",
+    "name": "Mone Sano",
+    "department": "Client Insights",
+    "code": "MW-36"
+  },
+  {
+    "id": "nanami-hase",
+    "name": "Nanami Hase",
+    "department": "ES CS",
+    "code": "MW-37"
+  },
+  {
+    "id": "norihide-kaseda",
+    "name": "Norihide Kaseda",
+    "department": "CA (MM/SMB Sales)",
+    "code": "MW-38"
+  },
+  {
+    "id": "noriko-ohkita",
+    "name": "Noriko Ohkita",
+    "department": "ES CS",
+    "code": "MW-39"
+  },
+  {
+    "id": "reona-tanaka",
+    "name": "Reona Tanaka",
+    "department": "Enterprise Sales",
+    "code": "MW-40"
+  },
+  {
+    "id": "ryo-takahashi",
+    "name": "Ryo Takahashi",
+    "department": "Enterprise Sales",
+    "code": "MW-41"
+  },
+  {
+    "id": "ryozo-tanaka",
+    "name": "Ryozo Tanaka",
+    "department": "ECS",
+    "code": "MW-42"
+  },
+  {
+    "id": "sakiko-murakami",
+    "name": "Sakiko Murakami",
+    "department": "ES CS",
+    "code": "MW-43"
+  },
+  {
+    "id": "sakurako-iwamoto",
+    "name": "Sakurako Iwamoto",
+    "department": "ES CS",
+    "code": "MW-44"
+  },
+  {
+    "id": "satoru-kamibayashi",
+    "name": "Satoru Kamibayashi",
+    "department": "ECS",
+    "code": "MW-45"
+  },
+  {
+    "id": "shion-kuriyama",
+    "name": "Shion Kuriyama",
+    "department": "ES CS",
+    "code": "MW-46"
+  },
+  {
+    "id": "shiori-masumitsu",
+    "name": "Shiori Masumitsu",
+    "department": "SMB CS",
+    "code": "MW-47"
+  },
+  {
+    "id": "shizuku-takayama",
+    "name": "Shizuku Takayama",
+    "department": "ES CS",
+    "code": "MW-48"
+  },
+  {
+    "id": "shoko-enomoto",
+    "name": "Shoko Enomoto",
+    "department": "ES CS",
+    "code": "MW-49"
+  },
+  {
+    "id": "shuhei-goto",
+    "name": "Shuhei Goto",
+    "department": "BDR",
+    "code": "MW-50"
+  },
+  {
+    "id": "shun-okai",
+    "name": "Shun Okai",
+    "department": "Management",
+    "code": "MW-51"
+  },
+  {
+    "id": "sihoon-kim",
+    "name": "Si Hoon Kim",
+    "department": "ES CS",
+    "code": "MW-52"
+  },
+  {
+    "id": "soya-kanemaru",
+    "name": "Soya Kanemaru",
+    "department": "ES CS",
+    "code": "MW-53"
+  },
+  {
+    "id": "suzu-murasato",
+    "name": "Suzu Murasato",
+    "department": "Renewals",
+    "code": "MW-54"
+  },
+  {
+    "id": "takumine-matsuo",
+    "name": "Takumine Matsuo",
+    "department": "BDR",
+    "code": "MW-55"
+  },
+  {
+    "id": "tamaki-yoshikiyo",
+    "name": "Tamaki Yoshikiyo",
+    "department": "ES CS",
+    "code": "MW-56"
+  },
+  {
+    "id": "thuy-hoang",
+    "name": "Thuy Hoang",
+    "department": "Client Insights",
+    "code": "MW-57"
+  },
+  {
+    "id": "tomoka-aiyama",
+    "name": "Tomoka Aiyama",
+    "department": "Central Functions",
+    "code": "MW-58"
+  },
+  {
+    "id": "tomoya-maekawa",
+    "name": "Tomoya Maekawa",
+    "department": "SMB CS",
+    "code": "MW-59"
+  },
+  {
+    "id": "valentina-hanada",
+    "name": "Valentina Hanada",
+    "department": "ES CS",
+    "code": "MW-60"
+  },
+  {
+    "id": "younkyung-jeon",
+    "name": "Younkyung Jeon",
+    "department": "CA (MM/SMB Sales)",
+    "code": "MW-61"
+  },
+  {
+    "id": "yuji-sasaki",
+    "name": "Yuji Sasaki",
+    "department": "CA (MM/SMB Sales)",
+    "code": "MW-62"
+  },
+  {
+    "id": "yuki-hirajo",
+    "name": "Yuki Hirajo",
+    "department": "ES CS",
+    "code": "MW-63"
+  },
+  {
+    "id": "yuki-yamaguchi",
+    "name": "Yuki Yamaguchi",
+    "department": "ES CS",
+    "code": "MW-64"
+  }
+];
+
+      function refreshCounts() {
+        try {
+          const ballots = JSON.parse(localStorage.getItem(LOG_KEY) || "[]");
+          document.getElementById("logCount").textContent = Array.isArray(ballots)
+            ? String(ballots.length)
+            : "0";
+        } catch {
+          document.getElementById("logCount").textContent = "0";
+        }
+        try {
+          const checkins = JSON.parse(localStorage.getItem(CHECKIN_KEY) || "[]");
+          document.getElementById("checkinCount").textContent = Array.isArray(checkins)
+            ? String(checkins.length)
+            : "0";
+        } catch {
+          document.getElementById("checkinCount").textContent = "0";
+        }
+      }
+      refreshCounts();
+
+      function parseCsvLine(line) {
+        const out = [];
+        let cur = "";
+        let q = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (q) {
+            if (ch === '"') {
+              if (line[i + 1] === '"') {
+                cur += '"';
+                i++;
+              } else q = false;
+            } else cur += ch;
+          } else if (ch === '"') q = true;
+          else if (ch === ",") {
+            out.push(cur);
+            cur = "";
+          } else cur += ch;
+        }
+        out.push(cur);
+        return out;
+      }
+
+      function extractCheckIns(text) {
+        const found = new Map();
+        const pushCols = (cols) => {
+          if (cols.length < 3) return;
+          if (cols[0] === "submittedAt") return;
+          const last = (cols[cols.length - 1] || "").toLowerCase();
+          const looks =
+            last === "checkin" ||
+            (/T|\d{4}-\d{2}-\d{2}/.test(cols[0]) &&
+              /^[a-z0-9-]+$/i.test(cols[1] || "") &&
+              /^MW-\d{2}$/i.test(cols[2] || ""));
+          if (!looks) return;
+          found.set(cols[1], {
+            voterId: cols[1],
+            voterCode: (cols[2] || "").toUpperCase(),
+            submittedAt: cols[0],
+          });
+        };
+        for (const raw of text.split(/\r?\n/)) {
+          const line = raw.trim();
+          if (!line) continue;
+          pushCols(parseCsvLine(line));
+        }
+        const re = /csv_row["'\s:=]+([^\n<]+)/gi;
+        let m;
+        while ((m = re.exec(text))) {
+          pushCols(parseCsvLine(m[1].trim().replace(/^["']|["']$/g, "")));
+        }
+        const codeRe = /voterCode["'\s:=]+(MW-\d{2})/gi;
+        const idRe = /voterId["'\s:=]+([a-z0-9-]+)/gi;
+        const codes = [...text.matchAll(codeRe)].map((x) => x[1].toUpperCase());
+        const ids = [...text.matchAll(idRe)].map((x) => x[1]);
+        for (let i = 0; i < Math.max(codes.length, ids.length); i++) {
+          const voterCode = codes[i];
+          const voterId =
+            ids[i] || (voterCode && ROSTER.find((r) => r.code === voterCode)?.id);
+          if (voterId) {
+            found.set(voterId, {
+              voterId,
+              voterCode: voterCode || ROSTER.find((r) => r.id === voterId)?.code || "",
+              submittedAt: "",
+            });
+          }
+        }
+        return [...found.values()];
+      }
+
+      function renderMissing(checkins) {
+        const voted = new Set();
+        for (const c of checkins) {
+          voted.add(c.voterId);
+          const byCode = ROSTER.find((r) => r.code === (c.voterCode || "").toUpperCase());
+          if (byCode) voted.add(byCode.id);
+        }
+        const missing = ROSTER.filter((r) => !voted.has(r.id));
+        document.getElementById("participationSummary").textContent =
+          `${voted.size} / ${ROSTER.length} checked in · ${missing.length} still need to vote`;
+        const list = document.getElementById("missingList");
+        list.innerHTML = "";
+        if (!missing.length) {
+          list.innerHTML =
+            '<div class="missing-item"><div class="name">Everyone has checked in</div></div>';
+          return;
+        }
+        missing.forEach((r) => {
+          const div = document.createElement("div");
+          div.className = "missing-item";
+          div.innerHTML = `<div class="code">${r.code}</div><div class="name">${r.name}</div><div class="dept">${r.department}</div>`;
+          list.appendChild(div);
+        });
+      }
+
+      document.getElementById("loadLog").onclick = () => {
+        try {
+          const raw = localStorage.getItem(LOG_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(list) || !list.length) {
+            document.getElementById("out").textContent =
+              "No local anonymous ballots on this browser yet.";
+            return;
+          }
+          const rows = list.map((e) => e.csvRow).filter(Boolean);
+          document.getElementById("rows").value = rows.join("\n");
+          document.getElementById("out").textContent =
+            "Loaded " + rows.length + " anonymous ballot(s)";
+        } catch (err) {
+          document.getElementById("out").textContent = String(err);
+        }
+      };
+
+      document.getElementById("build").onclick = () => {
+        const lines = document
+          .getElementById("rows")
+          .value.split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+        if (!lines.length) {
+          document.getElementById("out").textContent = "Paste at least one ballot csv_row";
+          return;
+        }
+        const csv = [ballotHeader, ...lines].join("\n");
+        document.getElementById("out").textContent =
+          lines.length + " anonymous ballot(s) ready";
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "mawards-2026-anonymous-votes.csv";
+        a.click();
+      };
+
+      document.getElementById("loadCheckins").onclick = () => {
+        try {
+          const raw = localStorage.getItem(CHECKIN_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(list) || !list.length) {
+            document.getElementById("participationSummary").textContent =
+              "No local check-ins on this browser yet.";
+            return;
+          }
+          document.getElementById("checkins").value = list
+            .map(
+              (e) =>
+                e.csvRow ||
+                [e.submittedAt, e.voterId, e.voterCode, "checkin"].join(","),
+            )
+            .filter(Boolean)
+            .join("\n");
+          renderMissing(extractCheckIns(document.getElementById("checkins").value));
+        } catch (err) {
+          document.getElementById("participationSummary").textContent = String(err);
+        }
+      };
+
+      document.getElementById("scanMissing").onclick = () => {
+        const checkins = extractCheckIns(document.getElementById("checkins").value);
+        renderMissing(checkins);
+      };
+
+      document.getElementById("showRoster").onclick = () => {
+        const pre = document.getElementById("rosterOut");
+        pre.hidden = false;
+        pre.textContent = ROSTER.map(
+          (r) => `${r.code}\t${r.name}\t${r.department}`,
+        ).join("\n");
+      };
+    </script>
+  </body>
+</html>
