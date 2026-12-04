@@ -19,8 +19,8 @@ const CATEGORY_IDS = [
   "whph",
   "ai-innovator",
   "fashionista",
-  "office-contribution",
   "unsung-hero",
+  "office-contribution",
 ] as const;
 
 const CLOSES_AT = Date.parse("2026-12-11T23:59:59+09:00");

@@ -11,8 +11,8 @@ const CATEGORY_IDS = [
   "whph",
   "ai-innovator",
   "fashionista",
-  "office-contribution",
   "unsung-hero",
+  "office-contribution",
 ] as const;
 
 type VoteRecord = {

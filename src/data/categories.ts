@@ -130,20 +130,8 @@ export const CATEGORIES: Category[] = [
     hallOfFameNoteJp: "Keiko Okada — ファッショニスタ殿堂入り",
   },
   {
-    id: "office-contribution",
-    order: 10,
-    en: "Biggest Office Contribution",
-    jp: "オフィス貢献賞",
-    descriptionEn:
-      "Who contributed the most to the Tokyo office as a whole — beyond their day job — making the workplace better for everyone?",
-    descriptionJp:
-      "本業以外も含め、東京オフィス全体への貢献がいちばん大きかった人。みんなが働きやすい環境づくりに力を発揮した人は誰？",
-    image: `${BASE}photos/categories/office-contribution.jpg`,
-    isNew: true,
-  },
-  {
     id: "unsung-hero",
-    order: 11,
+    order: 10,
     en: "Unsung Hero",
     jp: "影の立役者",
     descriptionEn:
@@ -151,6 +139,18 @@ export const CATEGORIES: Category[] = [
     descriptionJp:
       "表に出なくても大きな差を生んだ人。気づかれにくいところで支え続けた、影の立役者は誰？",
     image: `${BASE}photos/categories/unsung-hero.jpg`,
+    isNew: true,
+  },
+  {
+    id: "office-contribution",
+    order: 11,
+    en: "Biggest Office Contribution",
+    jp: "オフィス貢献賞",
+    descriptionEn:
+      "Who contributed the most to the Tokyo office as a whole — beyond their day job — making the workplace better for everyone?",
+    descriptionJp:
+      "本業以外も含め、東京オフィス全体への貢献がいちばん大きかった人。みんなが働きやすい環境づくりに力を発揮した人は誰？",
+    image: `${BASE}photos/categories/office-contribution.jpg`,
     isNew: true,
   },
 ];

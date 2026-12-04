@@ -8,7 +8,7 @@ export type JapanPhoto = {
 
 /**
  * Tokyo office photos for hero + ballot rails.
- * Priority office/team shots first; fewer MarkeZine conference frames.
+ * Priority team/office shots — no conference-hall MarkeZine frames.
  */
 const FILES: { name: string; landscape: boolean }[] = [
   // Priority uploads (user order)
@@ -23,14 +23,19 @@ const FILES: { name: string; landscape: boolean }[] = [
   { name: "tk-prio-09.jpg", landscape: true },
   { name: "tk-prio-10.jpg", landscape: true },
   { name: "tk-prio-11.jpg", landscape: true },
-  // New office / team moments (replace conference-heavy set)
+  // Office / team moments
   { name: "tk-office-dessert-group.jpg", landscape: true },
   { name: "tk-office-snow-garden.jpg", landscape: true },
   { name: "tk-office-lobby-party.jpg", landscape: true },
-  // Keep a light MarkeZine sample (not the bulk conference hall set)
-  { name: "mz-aut26-03.jpg", landscape: true },
-  { name: "mz-aut26-13.jpg", landscape: false },
-  { name: "mz-aut26-21.jpg", landscape: true },
+  { name: "tk-office-hw-group-a.jpg", landscape: false },
+  { name: "tk-office-hw-group-b.jpg", landscape: false },
+  { name: "tk-office-hw-group-c.jpg", landscape: false },
+  { name: "tk-office-hw-group-d.jpg", landscape: true },
+  { name: "tk-office-hw-group-e.jpg", landscape: true },
+  { name: "tk-office-hw-group-f.jpg", landscape: true },
+  { name: "tk-office-hw-group-g.jpg", landscape: true },
+  { name: "tk-office-hw-group-h.jpg", landscape: false },
+  { name: "tk-office-hw-group-i.jpg", landscape: true },
   // Halloween / office culture
   { name: "tk-hw26-office-group.jpg", landscape: true },
   { name: "tk-hw26-costume-group-a.jpg", landscape: true },
