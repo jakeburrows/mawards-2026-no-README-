@@ -360,6 +360,14 @@ export default function App() {
                         {cat.rookiesOnly ? (
                           <p className="rookie-flag">{t("rookieOnly", lang)}</p>
                         ) : null}
+                        {cat.hallOfFameNoteEn || cat.hallOfFameNoteJp ? (
+                          <p className="hof-note">
+                            🏆{" "}
+                            {lang === "jp"
+                              ? cat.hallOfFameNoteJp
+                              : cat.hallOfFameNoteEn}
+                          </p>
+                        ) : null}
                       </div>
                       <PersonSelect
                         lang={lang}
@@ -368,6 +376,8 @@ export default function App() {
                         onChange={(id) => setVote(cat.id, id)}
                         excludeId={voterId || undefined}
                         rookiesOnly={cat.rookiesOnly}
+                        genderFilter={cat.genderFilter}
+                        excludeIds={cat.excludeIds}
                       />
                     </div>
                   </div>

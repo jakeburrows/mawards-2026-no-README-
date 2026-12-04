@@ -8,11 +8,12 @@ const CATEGORY_IDS = [
   "emerging-leader",
   "sidekick",
   "culture-captain",
-  "ping-pong",
   "whph",
-  "clutch",
-  "emoji",
-  "calendar-ghost",
+  "ai-innovator",
+  "fashionista-women",
+  "fashionista-men",
+  "office-contribution",
+  "unsung-hero",
 ] as const;
 
 type VoteRecord = {

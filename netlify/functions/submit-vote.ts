@@ -16,11 +16,12 @@ const CATEGORY_IDS = [
   "emerging-leader",
   "sidekick",
   "culture-captain",
-  "ping-pong",
   "whph",
-  "clutch",
-  "emoji",
-  "calendar-ghost",
+  "ai-innovator",
+  "fashionista-women",
+  "fashionista-men",
+  "office-contribution",
+  "unsung-hero",
 ] as const;
 
 const CLOSES_AT = Date.parse("2026-12-11T23:59:59+09:00");

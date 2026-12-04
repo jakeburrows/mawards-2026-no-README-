@@ -14,6 +14,8 @@ type Props = {
   onChange: (id: string) => void;
   excludeId?: string;
   rookiesOnly?: boolean;
+  genderFilter?: "m" | "f";
+  excludeIds?: string[];
   /** Current award category — trophies only show for matching past wins */
   categoryId: string;
   id?: string;
@@ -32,28 +34,39 @@ export function PersonSelect({
   onChange,
   excludeId,
   rookiesOnly,
+  genderFilter,
+  excludeIds,
   categoryId,
   id,
 }: Props) {
   const [dept, setDept] = useState<string>("");
 
+  const filter = useMemo(
+    () => ({
+      rookiesOnly,
+      genderFilter,
+      excludeIds: [
+        ...(excludeIds ?? []),
+        ...(excludeId ? [excludeId] : []),
+      ],
+    }),
+    [rookiesOnly, genderFilter, excludeIds, excludeId],
+  );
+
   const people = useMemo(() => {
-    let list = peopleForCategory(rookiesOnly);
-    if (excludeId) list = list.filter((p) => p.id !== excludeId);
+    let list = peopleForCategory(filter);
     if (dept) list = list.filter((p) => p.department === dept);
     return list;
-  }, [rookiesOnly, excludeId, dept]);
+  }, [filter, dept]);
 
   const depts = useMemo(() => {
     const present = new Set(
-      peopleForCategory(rookiesOnly)
-        .filter((p) => p.id !== excludeId)
-        .map((p) => p.department),
+      peopleForCategory(filter).map((p) => p.department),
     );
     return DEPARTMENT_ORDER.filter((d) => present.has(d));
-  }, [rookiesOnly, excludeId]);
+  }, [filter]);
 
-  const selected: Person | undefined = peopleForCategory(rookiesOnly).find(
+  const selected: Person | undefined = peopleForCategory(filter).find(
     (p) => p.id === value,
   );
   const selectedAward = selected
@@ -63,11 +76,11 @@ export function PersonSelect({
   return (
     <div className="person-select">
       <label className="field-label">
-        <span>{t("department", lang)}</span>
+        <span>{t("departmentFilter", lang)}</span>
         <select
           value={dept}
           onChange={(e) => setDept(e.target.value)}
-          aria-label={t("department", lang)}
+          aria-label={t("departmentFilter", lang)}
         >
           <option value="">{t("allDepts", lang)}</option>
           {depts.map((d) => (

@@ -40,6 +40,7 @@ const copy = {
   voteFor: { en: "Select nominee…", jp: "投票先を選択…" },
   selectNominee: { en: "Select a nominee…", jp: "ノミネートを選択…" },
   department: { en: "Department", jp: "部署" },
+  departmentFilter: { en: "Department filter", jp: "部署フィルター" },
   allDepts: { en: "All departments", jp: "全部署" },
   alumni: { en: "Past winner", jp: "過去の受賞" },
   pastWinnerTag: { en: "past winner", jp: "過去の受賞者" },

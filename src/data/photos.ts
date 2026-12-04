@@ -8,7 +8,7 @@ export type JapanPhoto = {
 
 /**
  * Tokyo office photos for hero + ballot rails.
- * User-provided priority set first, then MarkeZine Autumn 2026 + Halloween/MW25.
+ * Priority office/team shots first; fewer MarkeZine conference frames.
  */
 const FILES: { name: string; landscape: boolean }[] = [
   // Priority uploads (user order)
@@ -23,23 +23,15 @@ const FILES: { name: string; landscape: boolean }[] = [
   { name: "tk-prio-09.jpg", landscape: true },
   { name: "tk-prio-10.jpg", landscape: true },
   { name: "tk-prio-11.jpg", landscape: true },
-  // Existing 2026 set
-  { name: "mz-aut26-01.jpg", landscape: true },
-  { name: "mz-aut26-02.jpg", landscape: true },
+  // New office / team moments (replace conference-heavy set)
+  { name: "tk-office-dessert-group.jpg", landscape: true },
+  { name: "tk-office-snow-garden.jpg", landscape: true },
+  { name: "tk-office-lobby-party.jpg", landscape: true },
+  // Keep a light MarkeZine sample (not the bulk conference hall set)
   { name: "mz-aut26-03.jpg", landscape: true },
-  { name: "mz-aut26-04.jpg", landscape: true },
-  { name: "mz-aut26-07.jpg", landscape: true },
-  { name: "mz-aut26-09.jpg", landscape: true },
-  { name: "mz-aut26-11.jpg", landscape: true },
   { name: "mz-aut26-13.jpg", landscape: false },
-  { name: "mz-aut26-15.jpg", landscape: true },
-  { name: "mz-aut26-17.jpg", landscape: true },
-  { name: "mz-aut26-19.jpg", landscape: true },
   { name: "mz-aut26-21.jpg", landscape: true },
-  { name: "mz-aut26-23.jpg", landscape: true },
-  { name: "mz-aut26-25.jpg", landscape: true },
-  { name: "mz-aut26-27.jpg", landscape: true },
-  { name: "mz-aut26-29.jpg", landscape: true },
+  // Halloween / office culture
   { name: "tk-hw26-office-group.jpg", landscape: true },
   { name: "tk-hw26-costume-group-a.jpg", landscape: true },
   { name: "tk-hw26-costume-group-b.jpg", landscape: true },

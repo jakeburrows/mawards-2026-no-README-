@@ -13,6 +13,13 @@ export type Category = {
   isNew?: boolean;
   /** If true, nominee dropdown is limited to 2026 rookies */
   rookiesOnly?: boolean;
+  /** Limit nominees by gender (Fashionista) */
+  genderFilter?: "m" | "f";
+  /** People ineligible for this category (e.g. hall of fame) */
+  excludeIds?: string[];
+  /** Shown under the description when someone is hall-of-fame excluded */
+  hallOfFameNoteEn?: string;
+  hallOfFameNoteJp?: string;
 };
 
 export const CATEGORIES: Category[] = [
@@ -65,7 +72,7 @@ export const CATEGORIES: Category[] = [
   {
     id: "sidekick",
     order: 5,
-    en: "Super Hero Sidekick",
+    en: "Best Sidekick",
     jp: "ベスト相棒賞",
     descriptionEn:
       "Who was the ultimate supporting partner — the person who made someone else’s win possible through backup, coordination, and reliability?",
@@ -85,20 +92,8 @@ export const CATEGORIES: Category[] = [
     image: `${BASE}photos/categories/culture-captain.jpg`,
   },
   {
-    id: "ping-pong",
-    order: 7,
-    en: "Ping Pong Award",
-    jp: "卓球賞",
-    descriptionEn:
-      "Who ruled the office ping pong table this year — skill, competitiveness, or just making every match legendary?",
-    descriptionJp:
-      "オフィス卓球台の覇者。強さでも、熱量でも、試合を伝説にする面白さでも。「卓球といえばこの人」は誰？",
-    image: `${BASE}photos/categories/ping-pong.jpg`,
-    isNew: true,
-  },
-  {
     id: "whph",
-    order: 8,
+    order: 7,
     en: "Work Hard Play Hard",
     jp: "ワークハード・プレイハード賞",
     descriptionEn:
@@ -108,39 +103,70 @@ export const CATEGORIES: Category[] = [
     image: `${BASE}photos/categories/whph.jpg`,
   },
   {
-    id: "clutch",
+    id: "ai-innovator",
+    order: 8,
+    en: "AI Innovator",
+    jp: "AIイノベーター賞",
+    descriptionEn:
+      "Who pushed the office forward with AI this year — smart workflows, creative experiments, or helping others adopt tools that actually save time?",
+    descriptionJp:
+      "AIでオフィスを前に進めた人。賢いワークフロー、クリエイティブな実験、みんなが使える時短ツールの導入など、AI活用をリードした人は誰？",
+    image: `${BASE}photos/categories/ai-innovator.jpg`,
+    isNew: true,
+  },
+  {
+    id: "fashionista-women",
     order: 9,
-    en: "Clutch Award",
-    jp: "クラッチ賞",
+    en: "Fashionista (Women)",
+    jp: "ファッショニスタ賞（女性）",
     descriptionEn:
-      "Who came through in a pinch — the person who delivered when the stakes were high, time was short, or everything almost went sideways?",
+      "Who brought the strongest style game this year — office looks that always turn heads?",
     descriptionJp:
-      "ここ一番の場面で決めてくれた人。締切直前、トラブル、大一番など、いざという時に頼りになった人は誰？",
-    image: `${BASE}photos/categories/clutch.jpg`,
+      "今年いちばんファッションセンスが光った人。オフィスコーデでいつも目を引くスタイルの持ち主は誰？",
+    image: `${BASE}photos/categories/fashionista-women.jpg`,
     isNew: true,
+    genderFilter: "f",
+    excludeIds: ["keiko-okada"],
+    hallOfFameNoteEn:
+      "Keiko Okada — Fashionista Hall of Fame (not eligible this year).",
+    hallOfFameNoteJp:
+      "Keiko Okada さんはファッショニスタ殿堂入りのため、今年は候補から除きます。",
   },
   {
-    id: "emoji",
+    id: "fashionista-men",
     order: 10,
-    en: "Best Emoji User",
-    jp: "ベスト絵文字賞",
+    en: "Fashionista (Men)",
+    jp: "ファッショニスタ賞（男性）",
     descriptionEn:
-      "Who has the best Slack emoji game — perfect reactions, legendary custom energy, or comedy timing that makes threads better?",
+      "Who brought the strongest style game this year — office looks that always turn heads?",
     descriptionJp:
-      "Slack絵文字の達人。反応のうまさ、カスタム絵文字、スレを明るくするセンス。「絵文字といえばこの人」は誰？",
-    image: `${BASE}photos/categories/emoji.jpg`,
+      "今年いちばんファッションセンスが光った人。オフィスコーデでいつも目を引くスタイルの持ち主は誰？",
+    image: `${BASE}photos/categories/fashionista-men.jpg`,
+    isNew: true,
+    genderFilter: "m",
+  },
+  {
+    id: "office-contribution",
+    order: 11,
+    en: "Biggest Office Contribution",
+    jp: "オフィス貢献賞",
+    descriptionEn:
+      "Who contributed the most to the Tokyo office as a whole — beyond their day job — making the workplace better for everyone?",
+    descriptionJp:
+      "本業以外も含め、東京オフィス全体への貢献がいちばん大きかった人。みんなが働きやすい環境づくりに力を発揮した人は誰？",
+    image: `${BASE}photos/categories/office-contribution.jpg`,
     isNew: true,
   },
   {
-    id: "calendar-ghost",
-    order: 11,
-    en: "Calendar Ghost Award",
-    jp: "カレンダー未応答賞",
+    id: "unsung-hero",
+    order: 12,
+    en: "Unsung Hero",
+    jp: "影の立役者",
     descriptionEn:
-      "Who mysteriously never hits Accept / Decline on calendar invites? (Fun category — vote with love, not rage.)",
+      "Who quietly made a huge difference this year — the behind-the-scenes hero whose work often goes unnoticed but never unappreciated?",
     descriptionJp:
-      "カレンダー招待に返信しない人（ネタ枠）。愛を込めて投票してください（怒りはなしで！）",
-    image: `${BASE}photos/categories/calendar-ghost.jpg`,
+      "表に出なくても大きな差を生んだ人。気づかれにくいところで支え続けた、影の立役者は誰？",
+    image: `${BASE}photos/categories/unsung-hero.jpg`,
     isNew: true,
   },
 ];

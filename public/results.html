@@ -217,13 +217,14 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
         { id: "most-improved", order: 2, en: "Most Improved", jp: "成長賞", image: "photos/categories/most-improved.jpg" },
         { id: "client-excellence", order: 3, en: "Client Excellence Award", jp: "クライアントエクセレンス賞", image: "photos/categories/client-excellence.jpg" },
         { id: "emerging-leader", order: 4, en: "Emerging Leader", jp: "エマージングリーダー賞", image: "photos/categories/emerging-leader.jpg" },
-        { id: "sidekick", order: 5, en: "Super Hero Sidekick", jp: "ベスト相棒賞", image: "photos/categories/sidekick.jpg" },
+        { id: "sidekick", order: 5, en: "Best Sidekick", jp: "ベスト相棒賞", image: "photos/categories/sidekick.jpg" },
         { id: "culture-captain", order: 6, en: "Culture Captain", jp: "カルチャーキャプテン賞", image: "photos/categories/culture-captain.jpg" },
-        { id: "ping-pong", order: 7, en: "Ping Pong Award", jp: "卓球賞", image: "photos/categories/ping-pong.jpg" },
-        { id: "whph", order: 8, en: "Work Hard Play Hard", jp: "ワークハード・プレイハード賞", image: "photos/categories/whph.jpg" },
-        { id: "clutch", order: 9, en: "Clutch Award", jp: "クラッチ賞", image: "photos/categories/clutch.jpg" },
-        { id: "emoji", order: 10, en: "Best Emoji User", jp: "ベスト絵文字賞", image: "photos/categories/emoji.jpg" },
-        { id: "calendar-ghost", order: 11, en: "Calendar Ghost Award", jp: "カレンダー未応答賞", image: "photos/categories/calendar-ghost.jpg" },
+        { id: "whph", order: 7, en: "Work Hard Play Hard", jp: "ワークハード・プレイハード賞", image: "photos/categories/whph.jpg" },
+        { id: "ai-innovator", order: 8, en: "AI Innovator", jp: "AIイノベーター賞", image: "photos/categories/ai-innovator.jpg" },
+        { id: "fashionista-women", order: 9, en: "Fashionista (Women)", jp: "ファッショニスタ賞（女性）", image: "photos/categories/fashionista-women.jpg" },
+        { id: "fashionista-men", order: 10, en: "Fashionista (Men)", jp: "ファッショニスタ賞（男性）", image: "photos/categories/fashionista-men.jpg" },
+        { id: "office-contribution", order: 11, en: "Biggest Office Contribution", jp: "オフィス貢献賞", image: "photos/categories/office-contribution.jpg" },
+        { id: "unsung-hero", order: 12, en: "Unsung Hero", jp: "影の立役者", image: "photos/categories/unsung-hero.jpg" },
       ];
 
       let tallies = null;
@@ -251,7 +252,7 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
       }
 
       function looksLikeBallotRow(cols) {
-        if (cols.length < 14) return false;
+        if (cols.length < 3 + CATEGORIES.length) return false;
         if (cols[0] === "submittedAt") return false;
         if ((cols[3] || "").toLowerCase() === "checkin") return false;
         // New anonymous: ballotId UUID in col1. Legacy linked rows still tally but are not attributed.
@@ -406,7 +407,7 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
         document.getElementById("slide").innerHTML = `
           <img class="slide-art" src="${BASE}${r.cat.image}" alt="" />
           <div>
-            <div class="slide-num">${String(r.cat.order).padStart(2, "0")} / 11</div>
+            <div class="slide-num">${String(r.cat.order).padStart(2, "0")} / 12</div>
             <h2>${r.cat.en}</h2>
             <div class="jp">${r.cat.jp}</div>
             <div class="winner-label">WINNER</div>
@@ -551,7 +552,7 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
 
           const tx = 3.7;
           const tw = 8.5;
-          s.addText(`${String(r.cat.order).padStart(2, "0")} / 11`, {
+          s.addText(`${String(r.cat.order).padStart(2, "0")} / 12`, {
             x: tx, y: 1.05, w: tw, h: 0.35,
             fontSize: 14, fontFace: "Arial", color: GOLD, bold: true,
             charSpacing: 4,

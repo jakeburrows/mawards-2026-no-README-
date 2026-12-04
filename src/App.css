@@ -207,6 +207,7 @@
 .hint,
 .cat-desc,
 .alumni-note,
+.hof-note,
 .rookie-flag {
   color: #efe8da;
 }
@@ -508,9 +509,15 @@
   gap: 0.75rem;
 }
 
-.alumni-note {
+.alumni-note,
+.hof-note {
   margin: 0;
   font-size: 0.85rem;
+}
+
+.hof-note {
+  margin: -0.35rem 0 0.85rem;
+  color: var(--gold, #f0d078);
 }
 
 .shoutout-row {

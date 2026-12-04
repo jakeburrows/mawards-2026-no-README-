@@ -12,6 +12,8 @@ export type Person = {
   department: string;
   /** Eligible for Rookie of the Year (calendar year 2026 joiners) */
   isRookie: boolean;
+  /** Used for Fashionista (men/women) nominee lists */
+  gender: "m" | "f";
   /** Past wins — trophy only appears in the matching category dropdown */
   alumniAwards?: AlumniAward[];
 };
@@ -29,6 +31,7 @@ export const PEOPLE: Person[] = [
     title: "Country Manager, Japan",
     department: "Management",
     isRookie: false,
+    gender: "m",
   },
   {
     id: "jake-burrows",
@@ -36,6 +39,7 @@ export const PEOPLE: Person[] = [
     title: "Sales Director",
     department: "Management",
     isRookie: false,
+    gender: "m",
   },
   {
     id: "joseph-latteri",
@@ -43,6 +47,7 @@ export const PEOPLE: Person[] = [
     title: "CS Regional Director",
     department: "Management",
     isRookie: false,
+    gender: "m",
   },
   {
     id: "shun-okai",
@@ -50,6 +55,7 @@ export const PEOPLE: Person[] = [
     title: "Sr CS Director",
     department: "Management",
     isRookie: false,
+    gender: "m",
   },
   {
     id: "keiko-okada",
@@ -57,6 +63,14 @@ export const PEOPLE: Person[] = [
     title: "Sr Manager, Field Marketing",
     department: "Central Functions",
     isRookie: false,
+    gender: "f",
+    alumniAwards: [
+      {
+        categoryId: "fashionista-women",
+        labelEn: "Fashionista Hall of Fame",
+        labelJp: "ファッショニスタ殿堂入り",
+      },
+    ],
   },
   {
     id: "hay-yau",
@@ -64,6 +78,7 @@ export const PEOPLE: Person[] = [
     title: "Revenue Operations Director",
     department: "Management",
     isRookie: false,
+    gender: "m",
   },
   {
     id: "lucy-li",
@@ -71,6 +86,7 @@ export const PEOPLE: Person[] = [
     title: "People Business Partner, North Asia",
     department: "Central Functions",
     isRookie: false,
+    gender: "f",
   },
 
   // Enterprise Sales (Growth + NNL)
@@ -80,6 +96,7 @@ export const PEOPLE: Person[] = [
     title: "Sr Enterprise Account Manager II",
     department: "Enterprise Sales",
     isRookie: false,
+    gender: "m",
   },
   {
     id: "momo-miyazaki",
@@ -87,6 +104,7 @@ export const PEOPLE: Person[] = [
     title: "Sr Enterprise Account Manager",
     department: "Enterprise Sales",
     isRookie: false,
+    gender: "f",
   },
   {
     id: "hiroyoshi-nakagawa",
@@ -94,6 +112,7 @@ export const PEOPLE: Person[] = [
     title: "Enterprise Account Manager",
     department: "Enterprise Sales",
     isRookie: false,
+    gender: "m",
   },
   {
     id: "reona-tanaka",
@@ -101,6 +120,7 @@ export const PEOPLE: Person[] = [
     title: "Enterprise Account Manager",
     department: "Enterprise Sales",
     isRookie: false,
+    gender: "f",
   },
   {
     id: "jieun-oh",
@@ -108,6 +128,7 @@ export const PEOPLE: Person[] = [
     title: "Jr Enterprise Account Manager",
     department: "Enterprise Sales",
     isRookie: false,
+    gender: "f",
   },
   {
     id: "hideki-takayama",
@@ -115,6 +136,7 @@ export const PEOPLE: Person[] = [
     title: "Enterprise Account Manager",
     department: "Enterprise Sales",
     isRookie: true,
+    gender: "m",
   },
   {
     id: "iyo-yamasaki",
@@ -122,6 +144,7 @@ export const PEOPLE: Person[] = [
     title: "Sr Enterprise New Logo Representative",
     department: "Enterprise Sales",
     isRookie: false,
+    gender: "f",
   },
   {
     id: "ryo-takahashi",
@@ -129,6 +152,7 @@ export const PEOPLE: Person[] = [
     title: "Sr Enterprise New Logo Representative",
     department: "Enterprise Sales",
     isRookie: false,
+    gender: "m",
   },
 
   // CA (MM/SMB Sales)
@@ -138,6 +162,7 @@ export const PEOPLE: Person[] = [
     title: "Sales Consultant",
     department: "CA (MM/SMB Sales)",
     isRookie: false,
+    gender: "m",
   },
   {
     id: "ayumi-mantoku",
@@ -145,6 +170,7 @@ export const PEOPLE: Person[] = [
     title: "SMB Account Executive",
     department: "CA (MM/SMB Sales)",
     isRookie: false,
+    gender: "f",
   },
   {
     id: "gabriel-galvano",
@@ -152,6 +178,7 @@ export const PEOPLE: Person[] = [
     title: "Sales Consultant",
     department: "CA (MM/SMB Sales)",
     isRookie: false,
+    gender: "m",
   },
   {
     id: "younkyung-jeon",
@@ -159,6 +186,7 @@ export const PEOPLE: Person[] = [
     title: "Sales Consultant",
     department: "CA (MM/SMB Sales)",
     isRookie: false,
+    gender: "f",
   },
   {
     id: "norihide-kaseda",
@@ -166,6 +194,7 @@ export const PEOPLE: Person[] = [
     title: "Sales Consultant",
     department: "CA (MM/SMB Sales)",
     isRookie: true,
+    gender: "m",
   },
 
   // ES CS (CSE Platinum + CSE Scaled + CSS)
@@ -175,6 +204,7 @@ export const PEOPLE: Person[] = [
     title: "Sr Enterprise Client Success Executive",
     department: "ES CS",
     isRookie: false,
+    gender: "f",
   },
   {
     id: "nanami-hase",
@@ -182,6 +212,7 @@ export const PEOPLE: Person[] = [
     title: "Sr Enterprise Client Success Executive",
     department: "ES CS",
     isRookie: false,
+    gender: "f",
   },
   {
     id: "shoko-enomoto",
@@ -189,6 +220,7 @@ export const PEOPLE: Person[] = [
     title: "Enterprise Client Success Executive II",
     department: "ES CS",
     isRookie: false,
+    gender: "f",
     alumniAwards: [{ categoryId: "client-excellence", labelEn: "Client Success Award", labelJp: "クライアントサクセス賞" }],
   },
   {
@@ -197,6 +229,7 @@ export const PEOPLE: Person[] = [
     title: "Enterprise Client Success Executive II",
     department: "ES CS",
     isRookie: true,
+    gender: "f",
   },
   {
     id: "miki-hamakawa",
@@ -204,6 +237,7 @@ export const PEOPLE: Person[] = [
     title: "Enterprise Client Success Executive",
     department: "ES CS",
     isRookie: false,
+    gender: "f",
   },
   {
     id: "kozue-irei",
@@ -211,6 +245,7 @@ export const PEOPLE: Person[] = [
     title: "Enterprise Client Success Executive",
     department: "ES CS",
     isRookie: false,
+    gender: "f",
   },
   {
     id: "shizuku-takayama",
@@ -218,6 +253,7 @@ export const PEOPLE: Person[] = [
     title: "Enterprise Client Success Executive",
     department: "ES CS",
     isRookie: false,
+    gender: "f",
     alumniAwards: [{ categoryId: "rookie", labelEn: "Rookie of the Year", labelJp: "ルーキー・オブ・ザ・イヤー" }],
   },
   {
@@ -226,6 +262,7 @@ export const PEOPLE: Person[] = [
     title: "Enterprise Client Success Executive",
     department: "ES CS",
     isRookie: false,
+    gender: "f",
     alumniAwards: [{ categoryId: "culture-captain", labelEn: "Culture Captain", labelJp: "カルチャーキャプテン" }],
   },
   {
@@ -234,6 +271,7 @@ export const PEOPLE: Person[] = [
     title: "Enterprise Client Success Executive",
     department: "ES CS",
     isRookie: false,
+    gender: "f",
   },
   {
     id: "noriko-ohkita",
@@ -241,6 +279,7 @@ export const PEOPLE: Person[] = [
     title: "Sr Client Services Analyst - Level 3",
     department: "ES CS",
     isRookie: false,
+    gender: "f",
   },
   {
     id: "soya-kanemaru",
@@ -248,6 +287,7 @@ export const PEOPLE: Person[] = [
     title: "Sr Client Services Analyst - Level 3",
     department: "ES CS",
     isRookie: false,
+    gender: "m",
   },
   {
     id: "tamaki-yoshikiyo",
@@ -255,6 +295,7 @@ export const PEOPLE: Person[] = [
     title: "Premium Support Programs Manager",
     department: "ES CS",
     isRookie: false,
+    gender: "f",
   },
   {
     id: "sakiko-murakami",
@@ -262,6 +303,7 @@ export const PEOPLE: Person[] = [
     title: "Client Success Specialist",
     department: "ES CS",
     isRookie: false,
+    gender: "f",
   },
   {
     id: "shion-kuriyama",
@@ -269,6 +311,7 @@ export const PEOPLE: Person[] = [
     title: "Client Success Specialist",
     department: "ES CS",
     isRookie: true,
+    gender: "f",
   },
   {
     id: "sakurako-iwamoto",
@@ -276,6 +319,7 @@ export const PEOPLE: Person[] = [
     title: "Client Success Specialist",
     department: "ES CS",
     isRookie: true,
+    gender: "f",
   },
   {
     id: "valentina-hanada",
@@ -283,6 +327,7 @@ export const PEOPLE: Person[] = [
     title: "Client Success Specialist",
     department: "ES CS",
     isRookie: true,
+    gender: "f",
   },
   {
     id: "sihoon-kim",
@@ -290,6 +335,7 @@ export const PEOPLE: Person[] = [
     title: "Client Success Specialist",
     department: "ES CS",
     isRookie: true,
+    gender: "m",
   },
 
   // ECS
@@ -299,6 +345,7 @@ export const PEOPLE: Person[] = [
     title: "Enterprise Corporate Sales",
     department: "ECS",
     isRookie: false,
+    gender: "m",
     alumniAwards: [{ categoryId: "emerging-leader", labelEn: "Emerging Leader", labelJp: "エマージングリーダー" }],
   },
   {
@@ -307,6 +354,7 @@ export const PEOPLE: Person[] = [
     title: "Enterprise Corporate Sales II",
     department: "ECS",
     isRookie: false,
+    gender: "m",
   },
 
   // BDR
@@ -316,7 +364,8 @@ export const PEOPLE: Person[] = [
     title: "Sr Business Development Representative",
     department: "BDR",
     isRookie: false,
-    alumniAwards: [{ categoryId: "sidekick", labelEn: "Super Hero Sidekick", labelJp: "ベスト相棒" }],
+    gender: "f",
+    alumniAwards: [{ categoryId: "sidekick", labelEn: "Best Sidekick", labelJp: "ベスト相棒" }],
   },
   {
     id: "takumine-matsuo",
@@ -324,6 +373,7 @@ export const PEOPLE: Person[] = [
     title: "Business Development Representative I",
     department: "BDR",
     isRookie: false,
+    gender: "m",
   },
   {
     id: "shuhei-goto",
@@ -331,6 +381,7 @@ export const PEOPLE: Person[] = [
     title: "Business Development Representative I",
     department: "BDR",
     isRookie: true,
+    gender: "m",
   },
 
   // Renewals (Enterprise + SMB)
@@ -340,6 +391,7 @@ export const PEOPLE: Person[] = [
     title: "Renewal Manager II",
     department: "Renewals",
     isRookie: false,
+    gender: "f",
   },
   {
     id: "ibuki-shima",
@@ -347,6 +399,7 @@ export const PEOPLE: Person[] = [
     title: "Renewal Manager II",
     department: "Renewals",
     isRookie: false,
+    gender: "f",
   },
 
   // Central Functions (Managed Service)
@@ -356,6 +409,7 @@ export const PEOPLE: Person[] = [
     title: "Managed Services Associate",
     department: "Central Functions",
     isRookie: true,
+    gender: "f",
   },
 
   // ES CS (Solutions)
@@ -365,6 +419,7 @@ export const PEOPLE: Person[] = [
     title: "Solutions Consultant",
     department: "ES CS",
     isRookie: false,
+    gender: "m",
   },
 
   // Implementation
@@ -374,6 +429,7 @@ export const PEOPLE: Person[] = [
     title: "Implementation Manager",
     department: "Implementation",
     isRookie: false,
+    gender: "f",
   },
   {
     id: "aimi-hatayama",
@@ -381,6 +437,7 @@ export const PEOPLE: Person[] = [
     title: "Implementation Manager",
     department: "Implementation",
     isRookie: true,
+    gender: "f",
   },
   {
     id: "marco-cheng",
@@ -388,6 +445,7 @@ export const PEOPLE: Person[] = [
     title: "Implementation Manager",
     department: "Implementation",
     isRookie: true,
+    gender: "m",
   },
 
   // Central Functions (Admin)
@@ -397,6 +455,7 @@ export const PEOPLE: Person[] = [
     title: "Administrative Assistant",
     department: "Central Functions",
     isRookie: true,
+    gender: "f",
   },
 
   // SMB CS
@@ -406,6 +465,7 @@ export const PEOPLE: Person[] = [
     title: "Sr Customer Success Manager",
     department: "SMB CS",
     isRookie: false,
+    gender: "f",
     alumniAwards: [
       {
         categoryId: "client-excellence",
@@ -420,6 +480,7 @@ export const PEOPLE: Person[] = [
     title: "Customer Success Manager",
     department: "SMB CS",
     isRookie: false,
+    gender: "f",
   },
   {
     id: "haruka-matsuzaki",
@@ -427,6 +488,7 @@ export const PEOPLE: Person[] = [
     title: "Customer Success Manager",
     department: "SMB CS",
     isRookie: false,
+    gender: "f",
   },
   {
     id: "tomoya-maekawa",
@@ -434,6 +496,7 @@ export const PEOPLE: Person[] = [
     title: "Account Manager II",
     department: "SMB CS",
     isRookie: true,
+    gender: "m",
   },
 
   // ES CS (Product Support)
@@ -443,6 +506,7 @@ export const PEOPLE: Person[] = [
     title: "Product Support Expert",
     department: "ES CS",
     isRookie: true,
+    gender: "f",
   },
 
   // Client Insights
@@ -452,6 +516,7 @@ export const PEOPLE: Person[] = [
     title: "Media Analyst",
     department: "Client Insights",
     isRookie: false,
+    gender: "f",
   },
   {
     id: "keiko-yamasaki",
@@ -459,6 +524,7 @@ export const PEOPLE: Person[] = [
     title: "Media Analyst (Maternity Leave)",
     department: "Client Insights",
     isRookie: false,
+    gender: "f",
   },
   {
     id: "thuy-hoang",
@@ -466,6 +532,7 @@ export const PEOPLE: Person[] = [
     title: "Sr Client Project Management Specialist",
     department: "Client Insights",
     isRookie: false,
+    gender: "f",
     alumniAwards: [{ categoryId: "whph", labelEn: "Work Hard Play Hard", labelJp: "ワークハード・プレイハード" }],
   },
   {
@@ -474,6 +541,7 @@ export const PEOPLE: Person[] = [
     title: "Insights Analyst",
     department: "Client Insights",
     isRookie: false,
+    gender: "f",
   },
 
   // Central Functions / Talent / Sales Ops (Collections)
@@ -483,6 +551,7 @@ export const PEOPLE: Person[] = [
     title: "Deal Desk Analyst",
     department: "Central Functions",
     isRookie: false,
+    gender: "f",
   },
   {
     id: "akari-matsumoto",
@@ -490,6 +559,7 @@ export const PEOPLE: Person[] = [
     title: "Field Marketing Manager",
     department: "Central Functions",
     isRookie: false,
+    gender: "f",
   },
   {
     id: "agne-lew",
@@ -497,6 +567,7 @@ export const PEOPLE: Person[] = [
     title: "Talent Acquisition Partner",
     department: "Talent Acquisition",
     isRookie: false,
+    gender: "f",
   },
   {
     id: "makiko-tanaka",
@@ -504,6 +575,7 @@ export const PEOPLE: Person[] = [
     title: "Collections Analyst",
     department: "Central Functions",
     isRookie: false,
+    gender: "f",
   },
   {
     id: "cristine-chan",
@@ -511,6 +583,7 @@ export const PEOPLE: Person[] = [
     title: "Collections Analyst",
     department: "Central Functions",
     isRookie: true,
+    gender: "f",
   },
 ];
 
@@ -530,8 +603,22 @@ export const DEPARTMENT_ORDER = [
   "Talent Acquisition",
 ] as const;
 
-export function peopleForCategory(rookiesOnly?: boolean): Person[] {
-  const list = rookiesOnly ? PEOPLE.filter((p) => p.isRookie) : PEOPLE;
+export type PeopleFilter = {
+  rookiesOnly?: boolean;
+  genderFilter?: "m" | "f";
+  excludeIds?: string[];
+};
+
+export function peopleForCategory(filter?: boolean | PeopleFilter): Person[] {
+  const opts: PeopleFilter =
+    typeof filter === "boolean" ? { rookiesOnly: filter } : filter ?? {};
+  let list = PEOPLE;
+  if (opts.rookiesOnly) list = list.filter((p) => p.isRookie);
+  if (opts.genderFilter) list = list.filter((p) => p.gender === opts.genderFilter);
+  if (opts.excludeIds?.length) {
+    const skip = new Set(opts.excludeIds);
+    list = list.filter((p) => !skip.has(p.id));
+  }
   // Alphabetical by name for nominee dropdowns
   return [...list].sort((a, b) => a.name.localeCompare(b.name));
 }
