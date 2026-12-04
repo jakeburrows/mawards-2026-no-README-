@@ -115,39 +115,23 @@ export const CATEGORIES: Category[] = [
     isNew: true,
   },
   {
-    id: "fashionista-women",
+    id: "fashionista",
     order: 9,
-    en: "Fashionista (Women)",
-    jp: "ファッショニスタ賞（女性）",
+    en: "Fashionista",
+    jp: "ファッショニスタ賞",
     descriptionEn:
       "Who brought the strongest style game this year — office looks that always turn heads?",
     descriptionJp:
       "今年いちばんファッションセンスが光った人。オフィスコーデでいつも目を引くスタイルの持ち主は誰？",
-    image: `${BASE}photos/categories/fashionista-women.jpg`,
+    image: `${BASE}photos/categories/fashionista.jpg`,
     isNew: true,
-    genderFilter: "f",
     excludeIds: ["keiko-okada"],
-    hallOfFameNoteEn:
-      "Keiko Okada — Fashionista Hall of Fame (not eligible this year).",
-    hallOfFameNoteJp:
-      "Keiko Okada さんはファッショニスタ殿堂入りのため、今年は候補から除きます。",
-  },
-  {
-    id: "fashionista-men",
-    order: 10,
-    en: "Fashionista (Men)",
-    jp: "ファッショニスタ賞（男性）",
-    descriptionEn:
-      "Who brought the strongest style game this year — office looks that always turn heads?",
-    descriptionJp:
-      "今年いちばんファッションセンスが光った人。オフィスコーデでいつも目を引くスタイルの持ち主は誰？",
-    image: `${BASE}photos/categories/fashionista-men.jpg`,
-    isNew: true,
-    genderFilter: "m",
+    hallOfFameNoteEn: "Keiko Okada — Fashionista Hall of Fame",
+    hallOfFameNoteJp: "Keiko Okada — ファッショニスタ殿堂入り",
   },
   {
     id: "office-contribution",
-    order: 11,
+    order: 10,
     en: "Biggest Office Contribution",
     jp: "オフィス貢献賞",
     descriptionEn:
@@ -159,7 +143,7 @@ export const CATEGORIES: Category[] = [
   },
   {
     id: "unsung-hero",
-    order: 12,
+    order: 11,
     en: "Unsung Hero",
     jp: "影の立役者",
     descriptionEn:

@@ -221,10 +221,9 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
         { id: "culture-captain", order: 6, en: "Culture Captain", jp: "カルチャーキャプテン賞", image: "photos/categories/culture-captain.jpg" },
         { id: "whph", order: 7, en: "Work Hard Play Hard", jp: "ワークハード・プレイハード賞", image: "photos/categories/whph.jpg" },
         { id: "ai-innovator", order: 8, en: "AI Innovator", jp: "AIイノベーター賞", image: "photos/categories/ai-innovator.jpg" },
-        { id: "fashionista-women", order: 9, en: "Fashionista (Women)", jp: "ファッショニスタ賞（女性）", image: "photos/categories/fashionista-women.jpg" },
-        { id: "fashionista-men", order: 10, en: "Fashionista (Men)", jp: "ファッショニスタ賞（男性）", image: "photos/categories/fashionista-men.jpg" },
-        { id: "office-contribution", order: 11, en: "Biggest Office Contribution", jp: "オフィス貢献賞", image: "photos/categories/office-contribution.jpg" },
-        { id: "unsung-hero", order: 12, en: "Unsung Hero", jp: "影の立役者", image: "photos/categories/unsung-hero.jpg" },
+        { id: "fashionista", order: 9, en: "Fashionista", jp: "ファッショニスタ賞", image: "photos/categories/fashionista.jpg" },
+        { id: "office-contribution", order: 10, en: "Biggest Office Contribution", jp: "オフィス貢献賞", image: "photos/categories/office-contribution.jpg" },
+        { id: "unsung-hero", order: 11, en: "Unsung Hero", jp: "影の立役者", image: "photos/categories/unsung-hero.jpg" },
       ];
 
       let tallies = null;
@@ -407,7 +406,7 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
         document.getElementById("slide").innerHTML = `
           <img class="slide-art" src="${BASE}${r.cat.image}" alt="" />
           <div>
-            <div class="slide-num">${String(r.cat.order).padStart(2, "0")} / 12</div>
+            <div class="slide-num">${String(r.cat.order).padStart(2, "0")} / 11</div>
             <h2>${r.cat.en}</h2>
             <div class="jp">${r.cat.jp}</div>
             <div class="winner-label">WINNER</div>
@@ -552,7 +551,7 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
 
           const tx = 3.7;
           const tw = 8.5;
-          s.addText(`${String(r.cat.order).padStart(2, "0")} / 12`, {
+          s.addText(`${String(r.cat.order).padStart(2, "0")} / 11`, {
             x: tx, y: 1.05, w: tw, h: 0.35,
             fontSize: 14, fontFace: "Arial", color: GOLD, bold: true,
             charSpacing: 4,

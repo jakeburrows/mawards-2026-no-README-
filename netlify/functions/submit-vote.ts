@@ -18,8 +18,7 @@ const CATEGORY_IDS = [
   "culture-captain",
   "whph",
   "ai-innovator",
-  "fashionista-women",
-  "fashionista-men",
+  "fashionista",
   "office-contribution",
   "unsung-hero",
 ] as const;

@@ -66,7 +66,7 @@ export const PEOPLE: Person[] = [
     gender: "f",
     alumniAwards: [
       {
-        categoryId: "fashionista-women",
+        categoryId: "fashionista",
         labelEn: "Fashionista Hall of Fame",
         labelJp: "ファッショニスタ殿堂入り",
       },
