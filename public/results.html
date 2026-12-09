@@ -138,25 +138,25 @@
       </header>
 
       <section class="panel setup">
-        <label class="field" for="rows">Paste anonymous ballots (csv_row from “anonymous ballot” emails)</label>
-        <textarea id="rows" placeholder="Paste ballot csv_row lines or whole FormSubmit ballot emails — bulk is fine."></textarea>
+        <label class="field" for="rows">Paste tallies or anonymous ballots</label>
+        <textarea id="rows" placeholder="category,rank,person,votes,total_ballots_in_category&#10;…or ballot csv_row lines / FormSubmit emails"></textarea>
         <div class="row">
           <button id="loadLog" type="button" class="secondary">Load ballots from this browser</button>
-          <label class="file-btn">Upload ballot files
+          <label class="file-btn">Upload ballot / tally files
             <input id="file" type="file" accept=".csv,text/csv,text/plain,.eml,.txt" multiple hidden />
           </label>
           <button id="tally" type="button">Tally results</button>
         </div>
         <p class="tips">
-          <strong>Anonymous votes:</strong> only paste emails whose subject starts with
-          <code>anonymous ballot</code>. Do <em>not</em> paste check-in emails here — those have voter IDs and no award choices.
+          Accepts a pre-tallied CSV (<code>category,rank,person,votes,total_ballots_in_category</code>)
+          or raw <code>anonymous ballot</code> csv_row lines / emails. Do <em>not</em> paste check-ins here.
         </p>
         <p class="status" id="status"></p>
       </section>
 
       <section class="panel setup">
-        <label class="field" for="checkins">Who hasn’t voted? Paste check-in emails / csv_row lines</label>
-        <textarea id="checkins" placeholder="Paste check-in emails (subject: check-in — MW-##) or csv rows: submittedAt,voterId,voterCode,checkin"></textarea>
+        <label class="field" for="checkins">Who hasn’t voted? Paste check-in export / emails</label>
+        <textarea id="checkins" placeholder="Gmail export with voterCode,voterId columns — or check-in emails / csv_row lines"></textarea>
         <div class="row">
           <button id="loadCheckins" type="button" class="secondary">Load check-ins from this browser</button>
           <label class="file-btn">Upload check-in files
@@ -165,8 +165,9 @@
           <button id="scanMissing" type="button">Show who hasn’t voted</button>
         </div>
         <p class="tips">
-          Each employee has a voter ID like <strong>MW-01</strong>. Check-in emails prove participation only —
-          they cannot be linked to which awards someone chose.
+          Paste the Gmail participant export (<code>gmail_message_id,…,voterCode,voterId,csv_row</code>)
+          or raw check-in emails. Each person has a code like <strong>MW-01</strong> — check-ins prove
+          participation only and cannot be linked to award choices.
         </p>
         <p class="status" id="checkinStatus"></p>
         <div id="participation" hidden>
@@ -252,21 +253,47 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
 
       function looksLikeBallotRow(cols) {
         if (cols.length < 3 + CATEGORIES.length) return false;
-        if (cols[0] === "submittedAt") return false;
+        if (cols[0] === "submittedAt" || cols[0] === "category" || cols[0] === "gmail_message_id") return false;
         if ((cols[3] || "").toLowerCase() === "checkin") return false;
         // New anonymous: ballotId UUID in col1. Legacy linked rows still tally but are not attributed.
         return /T|\d{4}-\d{2}-\d{2}/.test(cols[0]) && /[a-z0-9-]{3,}/i.test(cols[1] || "");
       }
 
+      function looksLikeTallyHeader(cols) {
+        const lower = cols.map((c) => (c || "").trim().toLowerCase());
+        return lower[0] === "category" && lower.includes("person") && lower.includes("votes");
+      }
+
+      function looksLikeTallyRow(cols, catIds) {
+        if (cols.length < 4) return false;
+        const cat = (cols[0] || "").trim();
+        if (!catIds.has(cat)) return false;
+        const person = (cols[2] || "").trim();
+        const votes = Number(cols[3]);
+        return !!person && Number.isFinite(votes) && votes >= 0;
+      }
+
       function looksLikeCheckInRow(cols) {
         if (cols.length < 3) return false;
-        if (cols[0] === "submittedAt") return false;
+        const head = (cols[0] || "").toLowerCase();
+        if (head === "submittedat" || head === "gmail_message_id" || head === "category") return false;
         const last = (cols[cols.length - 1] || "").toLowerCase();
         if (last === "checkin") return true;
+        // Nested csv_row cell: submittedAt,voterId,voterCode,checkin
+        if (/,checkin$/i.test(cols[cols.length - 1] || "")) return true;
         // submittedAt, voterId, voterCode
         return /T|\d{4}-\d{2}-\d{2}/.test(cols[0]) &&
           /^[a-z0-9-]+$/i.test(cols[1] || "") &&
           /^MW-\d{2}$/i.test(cols[2] || "");
+      }
+
+      function headerIndexMap(cols) {
+        const map = {};
+        cols.forEach((c, i) => {
+          const key = (c || "").trim().toLowerCase();
+          if (key) map[key] = i;
+        });
+        return map;
       }
 
       function extractRows(text) {
@@ -281,10 +308,10 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
         };
         for (const raw of text.split(/\r?\n/)) {
           const line = raw.trim();
-          if (!line || line.startsWith("submittedAt,")) continue;
+          if (!line || line.startsWith("submittedAt,") || line.startsWith("category,") || line.startsWith("gmail_message_id,")) continue;
           push(parseCsvLine(line));
         }
-        const re = /csv_row["'\s:=]+([^\n<]+)/gi;
+        const re = /csv_row\s*[:=]\s*([^\n<]+)/gi;
         let m;
         while ((m = re.exec(text))) {
           push(parseCsvLine(m[1].trim().replace(/^["']|["']$/g, "")));
@@ -292,40 +319,124 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
         return rows;
       }
 
-      function extractCheckIns(text) {
-        const found = new Map(); // voterId -> {voterId, voterCode, submittedAt}
-        const push = (cols) => {
-          if (!looksLikeCheckInRow(cols)) return;
-          const voterId = cols[1];
-          const voterCode = (cols[2] || "").toUpperCase();
-          if (!voterId) return;
-          found.set(voterId, { voterId, voterCode, submittedAt: cols[0] });
-        };
+      /** Pre-tallied export: category,rank,person,votes,total_ballots_in_category */
+      function extractTallySummary(text) {
+        const catIds = new Set(CATEGORIES.map((c) => c.id));
+        const byCat = Object.fromEntries(CATEGORIES.map((c) => [c.id, []]));
+        let ballotCount = 0;
+        let matched = 0;
         for (const raw of text.split(/\r?\n/)) {
           const line = raw.trim();
-          if (!line || line.startsWith("submittedAt,")) continue;
-          push(parseCsvLine(line));
+          if (!line) continue;
+          const cols = parseCsvLine(line);
+          if (looksLikeTallyHeader(cols)) continue;
+          if (!looksLikeTallyRow(cols, catIds)) continue;
+          const cat = cols[0].trim();
+          const person = cols[2].trim();
+          const votes = Number(cols[3]);
+          const totalBallots = Number(cols[4]);
+          if (Number.isFinite(totalBallots) && totalBallots > ballotCount) ballotCount = totalBallots;
+          byCat[cat].push({ id: person, name: nameOf(person), votes, rank: Number(cols[1]) || 0 });
+          matched++;
         }
-        const re = /csv_row["'\s:=]+([^\n<]+)/gi;
+        if (!matched) return null;
+        const ranked = CATEGORIES.map((cat) => {
+          const entries = [...byCat[cat.id]].sort((a, b) => {
+            if (a.rank && b.rank && a.rank !== b.rank) return a.rank - b.rank;
+            return b.votes - a.votes || a.name.localeCompare(b.name);
+          });
+          const total = entries.reduce((s, e) => s + e.votes, 0);
+          return { cat, entries, total, winner: entries[0] || null };
+        });
+        return { ranked, shouts: [], ballotCount: ballotCount || matched, source: "summary" };
+      }
+
+      function pushCheckIn(found, { voterId, voterCode, submittedAt }) {
+        let id = (voterId || "").trim();
+        let code = (voterCode || "").trim().toUpperCase();
+        // Accept MW-## (and MW-### if roster grows past 99)
+        if (code && !/^MW-\d{2,3}$/.test(code)) code = "";
+        if (id && !/^[a-z][a-z0-9-]*$/i.test(id)) id = "";
+        if (!id && code) id = ROSTER.find((r) => r.code === code)?.id || "";
+        if (!code && id) code = ROSTER.find((r) => r.id === id)?.code || "";
+        if (!id) return;
+        const prev = found.get(id);
+        if (!prev || (submittedAt && (!prev.submittedAt || submittedAt > prev.submittedAt))) {
+          found.set(id, { voterId: id, voterCode: code, submittedAt: submittedAt || prev?.submittedAt || "" });
+        }
+      }
+
+      function extractCheckIns(text) {
+        const found = new Map(); // voterId -> {voterId, voterCode, submittedAt}
+        const lines = text.split(/\r?\n/);
+        let headerMap = null;
+
+        for (const raw of lines) {
+          const line = raw.trim();
+          if (!line) continue;
+          const cols = parseCsvLine(line);
+          const head = (cols[0] || "").toLowerCase();
+
+          // Gmail / spreadsheet export with named columns
+          if (head === "gmail_message_id" || (cols.includes("voterCode") && cols.includes("voterId")) ||
+              (cols.map((c) => (c || "").toLowerCase()).includes("votercode") &&
+               cols.map((c) => (c || "").toLowerCase()).includes("voterid"))) {
+            headerMap = headerIndexMap(cols);
+            continue;
+          }
+
+          if (headerMap && (headerMap.votercode != null || headerMap.voterid != null || headerMap.csv_row != null)) {
+            const typeIdx = headerMap.type;
+            const typeVal = typeIdx != null ? (cols[typeIdx] || "").toLowerCase() : "";
+            if (typeVal && typeVal !== "checkin") continue;
+
+            const nested = headerMap.csv_row != null ? (cols[headerMap.csv_row] || "") : "";
+            if (nested) {
+              const nestedCols = parseCsvLine(nested);
+              if (looksLikeCheckInRow(nestedCols) || /,checkin$/i.test(nested) || (nestedCols[3] || "").toLowerCase() === "checkin") {
+                pushCheckIn(found, {
+                  submittedAt: nestedCols[0],
+                  voterId: nestedCols[1],
+                  voterCode: nestedCols[2],
+                });
+                continue;
+              }
+            }
+            pushCheckIn(found, {
+              submittedAt: headerMap.submittedat != null ? cols[headerMap.submittedat] : "",
+              voterCode: headerMap.votercode != null ? cols[headerMap.votercode] : "",
+              voterId: headerMap.voterid != null ? cols[headerMap.voterid] : "",
+            });
+            continue;
+          }
+
+          if (looksLikeCheckInRow(cols)) {
+            // Bare csv_row: submittedAt,voterId,voterCode,checkin
+            if ((cols[3] || "").toLowerCase() === "checkin" || cols.length === 3) {
+              pushCheckIn(found, { submittedAt: cols[0], voterId: cols[1], voterCode: cols[2] });
+            } else if (/,checkin$/i.test(cols[cols.length - 1] || "")) {
+              const nestedCols = parseCsvLine(cols[cols.length - 1]);
+              pushCheckIn(found, { submittedAt: nestedCols[0], voterId: nestedCols[1], voterCode: nestedCols[2] });
+            }
+          }
+        }
+
+        // Match email/body "csv_row: …" only — not a CSV header column followed by the next row
+        const re = /csv_row\s*[:=]\s*([^\n<]+)/gi;
         let m;
         while ((m = re.exec(text))) {
-          push(parseCsvLine(m[1].trim().replace(/^["']|["']$/g, "")));
+          const nestedCols = parseCsvLine(m[1].trim().replace(/^["']|["']$/g, ""));
+          if (looksLikeCheckInRow(nestedCols) || (nestedCols[3] || "").toLowerCase() === "checkin") {
+            pushCheckIn(found, { submittedAt: nestedCols[0], voterId: nestedCols[1], voterCode: nestedCols[2] });
+          }
         }
         // Also pick voterCode / voterId fields from FormSubmit bodies
-        const codeRe = /voterCode["'\s:=]+(MW-\d{2})/gi;
-        const idRe = /voterId["'\s:=]+([a-z0-9-]+)/gi;
+        const codeRe = /voterCode\s*[:=]\s*(MW-\d{2,3})/gi;
+        const idRe = /voterId\s*[:=]\s*([a-z][a-z0-9-]*)/gi;
         const codes = [...text.matchAll(codeRe)].map((x) => x[1].toUpperCase());
         const ids = [...text.matchAll(idRe)].map((x) => x[1]);
         for (let i = 0; i < Math.max(codes.length, ids.length); i++) {
-          const voterCode = codes[i];
-          const voterId = ids[i] || (voterCode && ROSTER.find((r) => r.code === voterCode)?.id);
-          if (voterId) {
-            found.set(voterId, {
-              voterId,
-              voterCode: voterCode || (ROSTER.find((r) => r.id === voterId)?.code || ""),
-              submittedAt: "",
-            });
-          }
+          pushCheckIn(found, { voterCode: codes[i] || "", voterId: ids[i] || "", submittedAt: "" });
         }
         return [...found.values()];
       }
@@ -359,7 +470,7 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
           const total = entries.reduce((s, e) => s + e.votes, 0);
           return { cat, entries, total, winner: entries[0] || null };
         });
-        return { ranked, shouts, ballotCount: rows.length };
+        return { ranked, shouts, ballotCount: rows.length, source: "ballots" };
       }
 
       function renderOverview(data) {
@@ -384,7 +495,7 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
           overview.appendChild(card);
         });
         document.getElementById("summary").textContent =
-          `${data.ballotCount} anonymous ballot(s) · click a card for slide view`;
+          `${data.ballotCount} anonymous ballot(s)${data.source === "summary" ? " (from tally CSV)" : ""} · click a card for slide view`;
         const block = document.getElementById("shoutoutBlock");
         const list = document.getElementById("shoutouts");
         list.innerHTML = "";
@@ -632,9 +743,22 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
       }
 
       function runTally() {
-        const rows = extractRows(document.getElementById("rows").value);
+        const raw = document.getElementById("rows").value;
+        const summary = extractTallySummary(raw);
+        if (summary) {
+          tallies = summary;
+          document.getElementById("status").textContent =
+            `Loaded pre-tallied results · ${tallies.ballotCount} ballot(s) across ${CATEGORIES.length} awards.`;
+          document.getElementById("toolbar").hidden = false;
+          document.getElementById("overviewBlock").hidden = false;
+          renderOverview(tallies);
+          renderSlide();
+          return;
+        }
+        const rows = extractRows(raw);
         if (!rows.length) {
-          document.getElementById("status").textContent = "No anonymous ballot rows found — paste ballot csv_row lines or upload files.";
+          document.getElementById("status").textContent =
+            "No tallies or ballot rows found — paste category,rank,person,votes CSV or ballot csv_row lines.";
           return;
         }
         document.getElementById("rows").value = rows.map((c) => c.join(",")).join("\n");
