@@ -546,6 +546,14 @@ export const PEOPLE: Person[] = [
 
   // Central Functions / Talent / Sales Ops (Collections)
   {
+    id: "alan-chen",
+    name: "Alan Chen",
+    title: "Director, Deal Desk",
+    department: "Central Functions",
+    isRookie: false,
+    gender: "m",
+  },
+  {
     id: "tomoka-aiyama",
     name: "Tomoka Aiyama",
     title: "Deal Desk Analyst",
@@ -634,12 +642,77 @@ export function personById(id: string): Person | undefined {
   return PEOPLE.find((p) => p.id === id);
 }
 
-/** Stable anonymous-facing voter codes (MW-01…), alphabetical by name. */
-const VOTER_CODES: Record<string, string> = Object.fromEntries(
-  [...PEOPLE]
-    .sort((a, b) => a.name.localeCompare(b.name))
-    .map((p, i) => [p.id, `MW-${String(i + 1).padStart(2, "0")}`]),
-);
+/**
+ * Stable voter codes — pinned so adding people later does not renumber
+ * existing MW-## check-ins. New joiners get the next free MW number.
+ */
+const VOTER_CODES: Record<string, string> = {
+  "agne-lew": "MW-01",
+  "aimi-hatayama": "MW-02",
+  "airi-smith": "MW-03",
+  "akari-matsumoto": "MW-04",
+  "anzu-kobayashi": "MW-05",
+  "aya-matsumoto": "MW-06",
+  "ayumi-mantoku": "MW-07",
+  "chihiro-saito": "MW-08",
+  "cristine-chan": "MW-09",
+  "enika-liu": "MW-10",
+  "gabriel-galvano": "MW-11",
+  "hana-yoshida": "MW-12",
+  "haruka-matsuzaki": "MW-13",
+  "hay-yau": "MW-14",
+  "hideki-takayama": "MW-15",
+  "hiroyoshi-nakagawa": "MW-16",
+  "ibuki-shima": "MW-17",
+  "iyo-yamasaki": "MW-18",
+  "jake-burrows": "MW-19",
+  "jieun-oh": "MW-20",
+  "joseph-latteri": "MW-21",
+  "keiko-okada": "MW-22",
+  "keiko-yamasaki": "MW-23",
+  "kozue-irei": "MW-24",
+  "kumpei-otsuka": "MW-25",
+  "lisa-igarashi": "MW-26",
+  "lucy-li": "MW-27",
+  "makiko-tanaka": "MW-28",
+  "mao-matsumoto": "MW-29",
+  "marco-cheng": "MW-30",
+  "masanori-uehara": "MW-31",
+  "masayuki-akada": "MW-32",
+  "miki-hamakawa": "MW-33",
+  "miu-kawarasaki": "MW-34",
+  "momo-miyazaki": "MW-35",
+  "mone-sano": "MW-36",
+  "nanami-hase": "MW-37",
+  "norihide-kaseda": "MW-38",
+  "noriko-ohkita": "MW-39",
+  "reona-tanaka": "MW-40",
+  "ryo-takahashi": "MW-41",
+  "ryozo-tanaka": "MW-42",
+  "sakiko-murakami": "MW-43",
+  "sakurako-iwamoto": "MW-44",
+  "satoru-kamibayashi": "MW-45",
+  "shion-kuriyama": "MW-46",
+  "shiori-masumitsu": "MW-47",
+  "shizuku-takayama": "MW-48",
+  "shoko-enomoto": "MW-49",
+  "shuhei-goto": "MW-50",
+  "shun-okai": "MW-51",
+  "sihoon-kim": "MW-52",
+  "soya-kanemaru": "MW-53",
+  "suzu-murasato": "MW-54",
+  "takumine-matsuo": "MW-55",
+  "tamaki-yoshikiyo": "MW-56",
+  "thuy-hoang": "MW-57",
+  "tomoka-aiyama": "MW-58",
+  "tomoya-maekawa": "MW-59",
+  "valentina-hanada": "MW-60",
+  "younkyung-jeon": "MW-61",
+  "yuji-sasaki": "MW-62",
+  "yuki-hirajo": "MW-63",
+  "yuki-yamaguchi": "MW-64",
+  "alan-chen": "MW-65",
+};
 
 export function voterCodeFor(id: string): string {
   return VOTER_CODES[id] ?? id;
