@@ -3,6 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
     <title>M|AWARDS 2026 Results</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -134,7 +137,10 @@
         <h1 style="font-size: clamp(1.9rem, 4vw, 2.7rem); margin: 0.35rem 0 0.55rem;">Night-of slides helper</h1>
         <p class="lede">
           Votes are anonymous. Ballots never include who cast them. Use check-ins only to see who still needs to vote.
+          If paste fails, hard-refresh this page
+          (<a href="./results.html?v=20261209c" style="color:var(--gold)">open fresh copy</a>).
         </p>
+        <p class="tips" id="parserVersion">Parser <code>2026-12-09c</code></p>
       </header>
 
       <section class="panel setup">
@@ -213,6 +219,9 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
       const BASE = location.pathname.replace(/results\.html$/, "");
       const LOG_KEY = "mawards-2026-ballot-log";
       const CHECKIN_KEY = "mawards-2026-checkins";
+      const PARSER_VERSION = "2026-12-09c";
+      const CODE_TO_ID = Object.fromEntries(ROSTER.map((r) => [r.code, r.id]));
+      const ID_SET = new Set(ROSTER.map((r) => r.id));
       const CATEGORIES = [
         { id: "rookie", order: 1, en: "Rookie of the Year", jp: "ルーキー・オブ・ザ・イヤー", image: "photos/categories/rookie.jpg" },
         { id: "most-improved", order: 2, en: "Most Improved", jp: "成長賞", image: "photos/categories/most-improved.jpg" },
@@ -232,7 +241,17 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
 
       function nameOf(id) { return id ? (PEOPLE[id] || id) : "—"; }
 
-      function parseCsvLine(line) {
+      function detectDelimiter(text) {
+        const sample = text.replace(/^\uFEFF/, "").split(/\r?\n/).slice(0, 5).join("\n");
+        const commas = (sample.match(/,/g) || []).length;
+        const tabs = (sample.match(/\t/g) || []).length;
+        const semis = (sample.match(/;/g) || []).length;
+        if (tabs > commas && tabs >= semis) return "\t";
+        if (semis > commas && semis > tabs) return ";";
+        return ",";
+      }
+
+      function parseCsvLine(line, delimiter = ",") {
         const out = []; let cur = ""; let q = false;
         for (let i = 0; i < line.length; i++) {
           const ch = line[i];
@@ -240,7 +259,7 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
             if (ch === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else q = false; }
             else cur += ch;
           } else if (ch === '"') q = true;
-          else if (ch === ",") { out.push(cur); cur = ""; }
+          else if (ch === delimiter) { out.push(cur); cur = ""; }
           else cur += ch;
         }
         out.push(cur);
@@ -297,6 +316,8 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
       }
 
       function extractRows(text) {
+        const rawText = (text || "").replace(/^\uFEFF/, "");
+        const delim = detectDelimiter(rawText);
         const rows = [];
         const seen = new Set();
         const push = (cols) => {
@@ -306,33 +327,51 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
           seen.add(key);
           rows.push(cols);
         };
-        for (const raw of text.split(/\r?\n/)) {
+        for (const raw of rawText.split(/\r?\n/)) {
           const line = raw.trim();
-          if (!line || line.startsWith("submittedAt,") || line.startsWith("category,") || line.startsWith("gmail_message_id,")) continue;
-          push(parseCsvLine(line));
+          if (!line) continue;
+          const head = line.slice(0, 24).toLowerCase();
+          if (head.startsWith("submittedat") || head.startsWith("category") || head.startsWith("gmail_message_id")) continue;
+          push(parseCsvLine(line, delim));
         }
         const re = /csv_row\s*[:=]\s*([^\n<]+)/gi;
         let m;
-        while ((m = re.exec(text))) {
-          push(parseCsvLine(m[1].trim().replace(/^["']|["']$/g, "")));
+        while ((m = re.exec(rawText))) {
+          push(parseCsvLine(m[1].trim().replace(/^["']|["']$/g, ""), ","));
         }
         return rows;
       }
 
       /** Pre-tallied export: category,rank,person,votes,total_ballots_in_category */
       function extractTallySummary(text) {
+        const rawText = (text || "").replace(/^\uFEFF/, "");
+        const delim = detectDelimiter(rawText);
         const catIds = new Set(CATEGORIES.map((c) => c.id));
         const byCat = Object.fromEntries(CATEGORIES.map((c) => [c.id, []]));
         let ballotCount = 0;
         let matched = 0;
-        for (const raw of text.split(/\r?\n/)) {
+        for (const raw of rawText.split(/\r?\n/)) {
           const line = raw.trim();
           if (!line) continue;
-          const cols = parseCsvLine(line);
+          const cols = parseCsvLine(line, delim).map((c) => c.trim());
           if (looksLikeTallyHeader(cols)) continue;
-          if (!looksLikeTallyRow(cols, catIds)) continue;
-          const cat = cols[0].trim();
-          const person = cols[2].trim();
+          // Also accept loose rows: category … person … votes
+          if (!looksLikeTallyRow(cols, catIds)) {
+            // Fallback: first cell is category id, find a person slug + a vote count
+            if (!catIds.has(cols[0])) continue;
+            const person = cols.find((c, i) => i > 0 && ID_SET.has(c));
+            const votesCol = cols.find((c, i) => i > 0 && c !== person && /^\d+$/.test(c));
+            if (!person || votesCol == null) continue;
+            const votes = Number(votesCol);
+            const rank = Number(cols[1]) || 0;
+            const totalBallots = cols.map(Number).filter((n) => n > votes).pop() || 0;
+            if (totalBallots > ballotCount) ballotCount = totalBallots;
+            byCat[cols[0]].push({ id: person, name: nameOf(person), votes, rank });
+            matched++;
+            continue;
+          }
+          const cat = cols[0];
+          const person = cols[2];
           const votes = Number(cols[3]);
           const totalBallots = Number(cols[4]);
           if (Number.isFinite(totalBallots) && totalBallots > ballotCount) ballotCount = totalBallots;
@@ -355,9 +394,20 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
         let id = (voterId || "").trim();
         let code = (voterCode || "").trim().toUpperCase();
         // Accept MW-## (and MW-### if roster grows past 99)
-        if (code && !/^MW-\d{2,3}$/.test(code)) code = "";
-        if (id && !/^[a-z][a-z0-9-]*$/i.test(id)) id = "";
-        if (!id && code) id = ROSTER.find((r) => r.code === code)?.id || "";
+        if (code && !/^MW-\d{2,3}$/.test(code)) {
+          const embedded = code.match(/MW-\d{2,3}/);
+          code = embedded ? embedded[0] : "";
+        }
+        if (id && !ID_SET.has(id)) {
+          // maybe the "id" cell actually holds an MW code
+          if (/^MW-\d{2,3}$/i.test(id)) {
+            code = id.toUpperCase();
+            id = "";
+          } else {
+            id = "";
+          }
+        }
+        if (!id && code) id = CODE_TO_ID[code] || "";
         if (!code && id) code = ROSTER.find((r) => r.id === id)?.code || "";
         if (!id) return;
         const prev = found.get(id);
@@ -368,38 +418,52 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
 
       function extractCheckIns(text) {
         const found = new Map(); // voterId -> {voterId, voterCode, submittedAt}
-        const lines = text.split(/\r?\n/);
+        const rawText = (text || "").replace(/^\uFEFF/, "");
+        if (!rawText.trim()) return [];
+        const delim = detectDelimiter(rawText);
+        const lines = rawText.split(/\r?\n/);
         let headerMap = null;
 
         for (const raw of lines) {
           const line = raw.trim();
           if (!line) continue;
-          const cols = parseCsvLine(line);
-          const head = (cols[0] || "").toLowerCase();
+          const cols = parseCsvLine(line, delim).map((c) => c.trim());
+          const head = (cols[0] || "").replace(/^\uFEFF/, "").toLowerCase();
+          const lowerCols = cols.map((c) => c.toLowerCase());
 
           // Gmail / spreadsheet export with named columns
-          if (head === "gmail_message_id" || (cols.includes("voterCode") && cols.includes("voterId")) ||
-              (cols.map((c) => (c || "").toLowerCase()).includes("votercode") &&
-               cols.map((c) => (c || "").toLowerCase()).includes("voterid"))) {
-            headerMap = headerIndexMap(cols);
-            continue;
+          if (
+            head === "gmail_message_id" ||
+            head === "submittedat" ||
+            (lowerCols.includes("votercode") && lowerCols.includes("voterid")) ||
+            lowerCols.includes("csv_row")
+          ) {
+            // Only treat as header if it looks like one (not a data row that happens to include csv_row text)
+            if (!/^MW-\d{2,3}$/i.test(cols[0]) && !ID_SET.has(cols[0]) && !/^\d{4}-/.test(cols[0])) {
+              headerMap = headerIndexMap(cols);
+              continue;
+            }
           }
 
-          if (headerMap && (headerMap.votercode != null || headerMap.voterid != null || headerMap.csv_row != null)) {
+          if (headerMap && (headerMap.votercode != null || headerMap.voterid != null || headerMap.csv_row != null || headerMap.type != null)) {
             const typeIdx = headerMap.type;
             const typeVal = typeIdx != null ? (cols[typeIdx] || "").toLowerCase() : "";
             if (typeVal && typeVal !== "checkin") continue;
 
             const nested = headerMap.csv_row != null ? (cols[headerMap.csv_row] || "") : "";
             if (nested) {
-              const nestedCols = parseCsvLine(nested);
-              if (looksLikeCheckInRow(nestedCols) || /,checkin$/i.test(nested) || (nestedCols[3] || "").toLowerCase() === "checkin") {
+              const nestedCols = parseCsvLine(nested, ",").map((c) => c.trim());
+              if (
+                looksLikeCheckInRow(nestedCols) ||
+                /,checkin$/i.test(nested) ||
+                (nestedCols[3] || "").toLowerCase() === "checkin" ||
+                nestedCols.some((c) => /^MW-\d{2,3}$/i.test(c))
+              ) {
                 pushCheckIn(found, {
                   submittedAt: nestedCols[0],
                   voterId: nestedCols[1],
                   voterCode: nestedCols[2],
                 });
-                continue;
               }
             }
             pushCheckIn(found, {
@@ -407,36 +471,58 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
               voterCode: headerMap.votercode != null ? cols[headerMap.votercode] : "",
               voterId: headerMap.voterid != null ? cols[headerMap.voterid] : "",
             });
+            // Also harvest any MW code / roster id on the row
+            for (const cell of cols) {
+              if (/^MW-\d{2,3}$/i.test(cell)) pushCheckIn(found, { voterCode: cell, voterId: "", submittedAt: "" });
+              if (ID_SET.has(cell)) pushCheckIn(found, { voterId: cell, voterCode: "", submittedAt: "" });
+            }
             continue;
           }
 
           if (looksLikeCheckInRow(cols)) {
             // Bare csv_row: submittedAt,voterId,voterCode,checkin
-            if ((cols[3] || "").toLowerCase() === "checkin" || cols.length === 3) {
+            if ((cols[3] || "").toLowerCase() === "checkin" || cols.length === 3 || cols.length === 4) {
               pushCheckIn(found, { submittedAt: cols[0], voterId: cols[1], voterCode: cols[2] });
             } else if (/,checkin$/i.test(cols[cols.length - 1] || "")) {
-              const nestedCols = parseCsvLine(cols[cols.length - 1]);
+              const nestedCols = parseCsvLine(cols[cols.length - 1], ",").map((c) => c.trim());
               pushCheckIn(found, { submittedAt: nestedCols[0], voterId: nestedCols[1], voterCode: nestedCols[2] });
             }
+          }
+
+          // Per-line harvest: any MW-## or known person id on a check-in-ish line
+          const lineHasCheckin = /checkin|check-in|voterCode|voterId|MW-\d{2}/i.test(line);
+          if (lineHasCheckin) {
+            for (const cell of cols) {
+              if (/^MW-\d{2,3}$/i.test(cell)) pushCheckIn(found, { voterCode: cell, voterId: "", submittedAt: "" });
+              if (ID_SET.has(cell)) pushCheckIn(found, { voterId: cell, voterCode: "", submittedAt: "" });
+            }
+            const subj = line.match(/check-in\s*[—–-]\s*(MW-\d{2,3})/i);
+            if (subj) pushCheckIn(found, { voterCode: subj[1], voterId: "", submittedAt: "" });
           }
         }
 
         // Match email/body "csv_row: …" only — not a CSV header column followed by the next row
         const re = /csv_row\s*[:=]\s*([^\n<]+)/gi;
         let m;
-        while ((m = re.exec(text))) {
-          const nestedCols = parseCsvLine(m[1].trim().replace(/^["']|["']$/g, ""));
+        while ((m = re.exec(rawText))) {
+          const nestedCols = parseCsvLine(m[1].trim().replace(/^["']|["']$/g, ""), ",").map((c) => c.trim());
           if (looksLikeCheckInRow(nestedCols) || (nestedCols[3] || "").toLowerCase() === "checkin") {
             pushCheckIn(found, { submittedAt: nestedCols[0], voterId: nestedCols[1], voterCode: nestedCols[2] });
           }
         }
-        // Also pick voterCode / voterId fields from FormSubmit bodies
+        // FormSubmit body fields
         const codeRe = /voterCode\s*[:=]\s*(MW-\d{2,3})/gi;
         const idRe = /voterId\s*[:=]\s*([a-z][a-z0-9-]*)/gi;
-        const codes = [...text.matchAll(codeRe)].map((x) => x[1].toUpperCase());
-        const ids = [...text.matchAll(idRe)].map((x) => x[1]);
+        const codes = [...rawText.matchAll(codeRe)].map((x) => x[1].toUpperCase());
+        const ids = [...rawText.matchAll(idRe)].map((x) => x[1]);
         for (let i = 0; i < Math.max(codes.length, ids.length); i++) {
           pushCheckIn(found, { voterCode: codes[i] || "", voterId: ids[i] || "", submittedAt: "" });
+        }
+
+        // Nuclear fallback: every MW-## that exists on the roster
+        for (const match of rawText.matchAll(/\b(MW-\d{2,3})\b/gi)) {
+          const code = match[1].toUpperCase();
+          if (CODE_TO_ID[code]) pushCheckIn(found, { voterCode: code, voterId: "", submittedAt: "" });
         }
         return [...found.values()];
       }
@@ -748,7 +834,7 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
         if (summary) {
           tallies = summary;
           document.getElementById("status").textContent =
-            `Loaded pre-tallied results · ${tallies.ballotCount} ballot(s) across ${CATEGORIES.length} awards.`;
+            `[${PARSER_VERSION}] Loaded tally CSV · ${tallies.ballotCount} ballot(s) · ${summary.ranked.filter((r) => r.winner).length} awards with votes.`;
           document.getElementById("toolbar").hidden = false;
           document.getElementById("overviewBlock").hidden = false;
           renderOverview(tallies);
@@ -758,12 +844,13 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
         const rows = extractRows(raw);
         if (!rows.length) {
           document.getElementById("status").textContent =
-            "No tallies or ballot rows found — paste category,rank,person,votes CSV or ballot csv_row lines.";
+            `[${PARSER_VERSION}] No tallies or ballot rows found — paste category,rank,person,votes CSV or ballot csv_row lines.`;
           return;
         }
         document.getElementById("rows").value = rows.map((c) => c.join(",")).join("\n");
         tallies = tally(rows);
-        document.getElementById("status").textContent = `Tallied ${tallies.ballotCount} anonymous ballot(s).`;
+        document.getElementById("status").textContent =
+          `[${PARSER_VERSION}] Tallied ${tallies.ballotCount} anonymous ballot(s).`;
         document.getElementById("toolbar").hidden = false;
         document.getElementById("overviewBlock").hidden = false;
         renderOverview(tallies);
@@ -773,17 +860,16 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
       function runMissing() {
         const checkins = extractCheckIns(document.getElementById("checkins").value);
         if (!checkins.length) {
-          document.getElementById("checkinStatus").textContent = "No check-ins found yet — paste check-in emails or load from this browser.";
-          // Still show full roster as not voted
           renderMissing([]);
           document.getElementById("checkinStatus").textContent =
-            "No check-ins loaded — showing full roster as not yet voted.";
+            `[${PARSER_VERSION}] No check-ins loaded — paste the Gmail export (needs MW-## codes) or upload the CSV file.`;
           return;
         }
         document.getElementById("checkins").value = checkins
           .map((c) => [c.submittedAt || new Date().toISOString(), c.voterId, c.voterCode, "checkin"].join(","))
           .join("\n");
-        document.getElementById("checkinStatus").textContent = `Loaded ${checkins.length} check-in(s).`;
+        document.getElementById("checkinStatus").textContent =
+          `[${PARSER_VERSION}] Loaded ${checkins.length} check-in(s).`;
         renderMissing(checkins);
       }
 
