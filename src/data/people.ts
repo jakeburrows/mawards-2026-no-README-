@@ -196,6 +196,14 @@ export const PEOPLE: Person[] = [
     isRookie: true,
     gender: "m",
   },
+  {
+    id: "reiha-ishijima",
+    name: "Reiha Ishijima",
+    title: "Sales Consultant",
+    department: "CA (MM/SMB Sales)",
+    isRookie: true,
+    gender: "f",
+  },
 
   // ES CS (CSE Platinum + CSE Scaled + CSS)
   {
@@ -336,6 +344,22 @@ export const PEOPLE: Person[] = [
     department: "ES CS",
     isRookie: true,
     gender: "m",
+  },
+  {
+    id: "serena-goto",
+    name: "Serena Goto",
+    title: "Members Contractor - Customer Success",
+    department: "ES CS",
+    isRookie: true,
+    gender: "f",
+  },
+  {
+    id: "karen-kinoshita",
+    name: "Karen Kinoshita",
+    title: "Members Contractor - Customer Success",
+    department: "ES CS",
+    isRookie: true,
+    gender: "f",
   },
 
   // ECS
@@ -712,6 +736,9 @@ const VOTER_CODES: Record<string, string> = {
   "yuki-hirajo": "MW-63",
   "yuki-yamaguchi": "MW-64",
   "alan-chen": "MW-65",
+  "reiha-ishijima": "MW-66",
+  "serena-goto": "MW-67",
+  "karen-kinoshita": "MW-68",
 };
 
 export function voterCodeFor(id: string): string {
