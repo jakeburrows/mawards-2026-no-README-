@@ -361,6 +361,14 @@ export const PEOPLE: Person[] = [
     isRookie: true,
     gender: "f",
   },
+  {
+    id: "miharu-imaeda",
+    name: "Miharu Imaeda",
+    title: "Members Contractor - Customer Success",
+    department: "ES CS",
+    isRookie: true,
+    gender: "f",
+  },
 
   // ECS
   {
@@ -739,6 +747,7 @@ const VOTER_CODES: Record<string, string> = {
   "reiha-ishijima": "MW-66",
   "serena-goto": "MW-67",
   "karen-kinoshita": "MW-68",
+  "miharu-imaeda": "MW-69",
 };
 
 export function voterCodeFor(id: string): string {
