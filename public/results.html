@@ -103,6 +103,9 @@
       .slide .jp { color: var(--ink-muted); font-size: 1.1rem; margin-bottom: 1.2rem; font-weight: 600; }
       .slide .winner-label { color: var(--ice); letter-spacing: 0.12em; font-size: 0.85rem; font-weight: 800; }
       .slide .winner-name { font-family: var(--font-display); font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.05; margin: 0.25rem 0 0.4rem; color:#fff; }
+      .slide .winner-name.is-tie { font-size: clamp(1.55rem, 3.6vw, 2.55rem); line-height: 1.15; }
+      .slide .winner-name .co-winner + .co-winner { margin-top: 0.2rem; }
+      .card .winner.is-tie { font-size: 1.05rem; line-height: 1.25; }
       .slide .votes { color: var(--gold); font-weight: 800; font-size: 1.2rem; }
       .runners { margin-top: 1.25rem; display: grid; gap: 0.45rem; }
       .runner { display:flex; justify-content:space-between; gap:1rem; padding:0.6rem 0.8rem; border-radius:12px; background: rgba(255,248,238,0.06); border:1px solid var(--line); color:#fff; }
@@ -379,15 +382,46 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
           matched++;
         }
         if (!matched) return null;
-        const ranked = CATEGORIES.map((cat) => {
-          const entries = [...byCat[cat.id]].sort((a, b) => {
-            if (a.rank && b.rank && a.rank !== b.rank) return a.rank - b.rank;
-            return b.votes - a.votes || a.name.localeCompare(b.name);
-          });
-          const total = entries.reduce((s, e) => s + e.votes, 0);
-          return { cat, entries, total, winner: entries[0] || null };
-        });
+        const ranked = CATEGORIES.map((cat) => finishRanked(cat, byCat[cat.id]));
         return { ranked, shouts: [], ballotCount: ballotCount || matched, source: "summary" };
+      }
+
+      /** Sort by votes and attach winner / co-winners (all tied at the top count). */
+      function finishRanked(cat, entries) {
+        const sorted = [...entries].sort(
+          (a, b) => b.votes - a.votes || a.name.localeCompare(b.name),
+        );
+        const total = sorted.reduce((s, e) => s + e.votes, 0);
+        const topVotes = sorted[0]?.votes ?? 0;
+        const winners = sorted.filter((e) => e.votes === topVotes);
+        return {
+          cat,
+          entries: sorted,
+          total,
+          winner: winners[0] || null,
+          winners,
+        };
+      }
+
+      function winnerLabel(winners) {
+        if (!winners?.length) return "WINNER";
+        return winners.length > 1 ? "WINNERS" : "WINNER";
+      }
+
+      function winnerNamesHtml(winners) {
+        if (!winners?.length) return "TBD";
+        if (winners.length === 1) return winners[0].name;
+        return winners
+          .map((w) => `<div class="co-winner">${w.name}</div>`)
+          .join("");
+      }
+
+      function runnersFor(r) {
+        const n = r.winners?.length || (r.winner ? 1 : 0);
+        return r.entries.slice(n, n + 3).map((x, idx) => ({
+          ...x,
+          place: n + idx + 1,
+        }));
       }
 
       function pushCheckIn(found, { voterId, voterCode, submittedAt }) {
@@ -549,13 +583,16 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
             });
           }
         }
-        const ranked = CATEGORIES.map((cat) => {
-          const entries = Object.entries(byCat[cat.id])
-            .map(([id, n]) => ({ id, name: nameOf(id), votes: n }))
-            .sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name));
-          const total = entries.reduce((s, e) => s + e.votes, 0);
-          return { cat, entries, total, winner: entries[0] || null };
-        });
+        const ranked = CATEGORIES.map((cat) =>
+          finishRanked(
+            cat,
+            Object.entries(byCat[cat.id]).map(([id, n]) => ({
+              id,
+              name: nameOf(id),
+              votes: n,
+            })),
+          ),
+        );
         return { ranked, shouts, ballotCount: rows.length, source: "ballots" };
       }
 
@@ -563,18 +600,23 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
         const overview = document.getElementById("overview");
         overview.innerHTML = "";
         data.ranked.forEach((r, i) => {
-          const top = r.winner ? r.winner.votes : 0;
+          const winners = r.winners?.length ? r.winners : r.winner ? [r.winner] : [];
+          const top = winners[0] ? winners[0].votes : 0;
           const card = document.createElement("button");
           card.type = "button"; card.className = "card";
           card.onclick = () => { slideIndex = i; enterPresent(); };
+          const winnerText = winners.length
+            ? winners.map((w) => w.name).join(" · ")
+            : "No votes yet";
+          const tieClass = winners.length > 1 ? " is-tie" : "";
           card.innerHTML = `
             <div class="card-top">
               <img src="${BASE}${r.cat.image}" alt="" />
               <div>
                 <div class="num">${String(r.cat.order).padStart(2, "0")}</div>
                 <h3>${r.cat.en}<span class="jp">${r.cat.jp}</span></h3>
-                <div class="winner">${r.winner ? r.winner.name : "No votes yet"}</div>
-                <div class="meta">${r.winner ? r.winner.votes + " vote" + (r.winner.votes === 1 ? "" : "s") + " · " + r.total + " total" : ""}</div>
+                <div class="winner${tieClass}">${winnerText}</div>
+                <div class="meta">${winners[0] ? winners[0].votes + " vote" + (winners[0].votes === 1 ? "" : "s") + (winners.length > 1 ? " each" : "") + " · " + r.total + " total" : ""}</div>
               </div>
             </div>
             <div class="bar"><span style="--pct:${r.total ? Math.round((top / r.total) * 100) : 0}%"></span></div>`;
@@ -599,18 +641,20 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
       function renderSlide() {
         if (!tallies) return;
         const r = tallies.ranked[slideIndex];
-        const runners = r.entries.slice(1, 4);
+        const winners = r.winners?.length ? r.winners : r.winner ? [r.winner] : [];
+        const runners = runnersFor(r);
+        const tieClass = winners.length > 1 ? " is-tie" : "";
         document.getElementById("slide").innerHTML = `
           <img class="slide-art" src="${BASE}${r.cat.image}" alt="" />
           <div>
             <div class="slide-num">${String(r.cat.order).padStart(2, "0")} / 11</div>
             <h2>${r.cat.en}</h2>
             <div class="jp">${r.cat.jp}</div>
-            <div class="winner-label">WINNER</div>
-            <div class="winner-name">${r.winner ? r.winner.name : "TBD"}</div>
-            <div class="votes">${r.winner ? r.winner.votes + " vote" + (r.winner.votes === 1 ? "" : "s") : ""}</div>
-            ${runners.length ? `<div class="runners">${runners.map((x, idx) => `
-              <div class="runner"><strong>${idx + 2}. ${x.name}</strong><span>${x.votes}</span></div>`).join("")}</div>` : ""}
+            <div class="winner-label">${winnerLabel(winners)}</div>
+            <div class="winner-name${tieClass}">${winnerNamesHtml(winners)}</div>
+            <div class="votes">${winners[0] ? winners[0].votes + " vote" + (winners[0].votes === 1 ? "" : "s") + (winners.length > 1 ? " each" : "") : ""}</div>
+            ${runners.length ? `<div class="runners">${runners.map((x) => `
+              <div class="runner"><strong>${x.place}. ${x.name}</strong><span>${x.votes}</span></div>`).join("")}</div>` : ""}
           </div>
           <div class="nav-hint">← → change award · Esc exit</div>`;
       }
@@ -761,34 +805,47 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
             x: tx, y: 1.95, w: tw, h: 0.35,
             fontSize: 16, fontFace: "Arial", color: MUTED, bold: true,
           });
-          s.addText("WINNER", {
+          const winners = r.winners?.length ? r.winners : r.winner ? [r.winner] : [];
+          const isTie = winners.length > 1;
+          s.addText(winnerLabel(winners), {
             x: tx, y: 2.55, w: tw, h: 0.3,
             fontSize: 13, fontFace: "Arial", color: ICE, bold: true,
             charSpacing: 3,
           });
-          s.addText(r.winner ? r.winner.name : "TBD", {
-            x: tx, y: 2.85, w: tw, h: 0.85,
-            fontSize: 36, fontFace: "Arial", color: "FFFFFF", bold: true,
-            valign: "middle",
-          });
-          if (!hide && r.winner) {
-            s.addText(`${r.winner.votes} vote${r.winner.votes === 1 ? "" : "s"}`, {
-              x: tx, y: 3.7, w: tw, h: 0.35,
-              fontSize: 18, fontFace: "Arial", color: GOLD, bold: true,
-            });
+          const winnerNameH = isTie ? 1.05 : 0.85;
+          s.addText(
+            winners.length
+              ? winners.map((w) => w.name).join(isTie ? "\n" : "")
+              : "TBD",
+            {
+              x: tx, y: 2.85, w: tw, h: winnerNameH,
+              fontSize: isTie ? 26 : 36, fontFace: "Arial", color: "FFFFFF", bold: true,
+              valign: "middle",
+            },
+          );
+          const votesY = 2.85 + winnerNameH + 0.05;
+          if (!hide && winners[0]) {
+            s.addText(
+              `${winners[0].votes} vote${winners[0].votes === 1 ? "" : "s"}${isTie ? " each" : ""}`,
+              {
+                x: tx, y: votesY, w: tw, h: 0.35,
+                fontSize: 18, fontFace: "Arial", color: GOLD, bold: true,
+              },
+            );
           }
 
-          // Runner-up rows — same as .runner cards
-          const runners = r.entries.slice(1, 4);
+          // Runner-up rows — same as .runner cards (skip all co-winners)
+          const runners = runnersFor(r);
+          const runnersStartY = Math.max(4.3, votesY + 0.45);
           runners.forEach((x, idx) => {
-            const y = 4.3 + idx * 0.7;
+            const y = runnersStartY + idx * 0.7;
             s.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
               x: tx, y, w: tw, h: 0.58,
               fill: { color: "0C1E16" },
               line: { color: LINE, width: 1 },
               rectRadius: 0.12,
             });
-            s.addText(`${idx + 2}. ${x.name}`, {
+            s.addText(`${x.place}. ${x.name}`, {
               x: tx + 0.2, y, w: tw - 1.6, h: 0.58,
               fontSize: 16, fontFace: "Arial", color: INK, bold: true, valign: "middle",
             });
@@ -802,8 +859,8 @@ const ROSTER = [{"id":"agne-lew","name":"Agne Lew","department":"Talent Acquisit
           });
 
           // Vote share bar under the art — matches card .bar
-          if (!hide && r.total && r.winner) {
-            const pct = r.winner.votes / r.total;
+          if (!hide && r.total && winners[0]) {
+            const pct = winners[0].votes / r.total;
             const barX = artX;
             const barY = artY + artSize + 0.35;
             const barW = artSize;
