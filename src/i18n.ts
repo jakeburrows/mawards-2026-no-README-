@@ -29,7 +29,7 @@ const copy = {
     en: "Thanks for making someone’s year brighter. Results coming soon.",
     jp: "ご投票ありがとうございました。結果発表をお楽しみに。",
   },
-  closes: { en: "Voting closes Dec 11 (JST)", jp: "締切：12月11日（JST）" },
+  closes: { en: "Voting closes Dec 18 (JST)", jp: "締切：12月18日（JST）" },
   whoYou: { en: "Your name", jp: "お名前" },
   whoYouHint: {
     en: "Used only to prevent voting for yourself. Answers stay anonymous.",
